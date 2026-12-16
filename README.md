@@ -1,13 +1,58 @@
-# AI, explained one level at a time
+<h1 align="center">🧠 AI, explained one level at a time</h1>
 
-Interactive, beginner-friendly explainers on how AI works, built while I switch from data analytics to AI engineering.
+<p align="center">
+  <b>Interactive, beginner-friendly explainers on how AI really works.</b><br>
+  Click, drag and play. No maths wall, just real examples.
+</p>
 
-**Live site:** https://sachinanm.github.io/ai-explained/
+<p align="center">
+  <a href="https://sachinanm.github.io/ai-explained/"><img src="https://img.shields.io/badge/▶%20Open%20the%20live%20site-00C896?style=for-the-badge" alt="Open the live site"/></a>
+  <img src="https://img.shields.io/badge/explainers-3-a78bfa?style=for-the-badge" alt="3 explainers"/>
+  <img src="https://img.shields.io/badge/runs%20in-any%20browser-ff6f59?style=for-the-badge" alt="Runs in any browser"/>
+</p>
 
-| # | Explainer | What you'll learn |
-|---|---|---|
-| 01 | [AI to GenAI, visually](https://sachinanm.github.io/ai-explained/ai-to-genai-visually.html) | Rules vs machine learning vs generative AI |
-| 02 | [How a neural network learns](https://sachinanm.github.io/ai-explained/how-a-neural-network-learns.html) | Weights, loss, gradient descent, learning rate |
-| 03 | [How machines learned to read](https://sachinanm.github.io/ai-explained/how-machines-learned-to-read.html) | n-grams → Word2Vec → LSTM → attention → transformers |
+<p align="center">
+  <img src="./assets/preview.gif" width="460" alt="30 years of language AI in 30 seconds"/><br>
+  <sub>30 years of language AI in 30 seconds</sub>
+</p>
 
-Examples such as Meera's patient notes are fictional, and numbers marked as illustrative are for teaching only.
+---
+
+## 🎮 The explainers
+
+| | Explainer | You'll be able to explain |
+|:---:|---|---|
+| <a href="https://sachinanm.github.io/ai-explained/ai-to-genai-visually.html"><img src="./assets/shot-01.jpg" width="260" alt="AI to GenAI preview"/></a> | **01 · [AI to GenAI, visually](https://sachinanm.github.io/ai-explained/ai-to-genai-visually.html)** | Rules vs machine learning vs generative AI, and where each one fits in real work |
+| <a href="https://sachinanm.github.io/ai-explained/how-a-neural-network-learns.html"><img src="./assets/shot-02.jpg" width="260" alt="Neural network preview"/></a> | **02 · [How a neural network learns](https://sachinanm.github.io/ai-explained/how-a-neural-network-learns.html)** | Weights, loss, gradient descent, learning rate and Adam, through a tablet-inspection team |
+| <a href="https://sachinanm.github.io/ai-explained/how-machines-learned-to-read.html"><img src="./assets/shot-03.jpg" width="260" alt="How machines learned to read preview"/></a> | **03 · [How machines learned to read](https://sachinanm.github.io/ai-explained/how-machines-learned-to-read.html)** | A game in 8 levels: n-grams → Word2Vec → RNN/LSTM → attention → transformers → what's next |
+
+## 💡 Why I built this
+
+I work in regulatory, compliance and quality tech, where answers have to be **clear, grounded and explainable**. I hold AI explanations to the same bar. Each page:
+
+- starts from a **real example** (a medicine-tablet inspection line, a patient's notes, a family trip plan), not a formula
+- lets you **play with the idea** (turn the knobs, drag the slider, watch the model forget)
+- ends with **interview-style questions** you answer out loud first
+
+## 🗺️ What's next
+
+- [ ] Embeddings and vector search, visually
+- [ ] RAG end to end: chunking → retrieval → re-ranking → cited answers
+- [ ] AI agents: tools, loops and human approval
+- [ ] Evals: how you know an LLM answer is good
+
+## 🛠️ Built with
+
+Plain HTML, CSS and JavaScript, with no build step and no tracking. Each page is a single file, so you can download it and open it offline too (it falls back to system fonts).
+
+## 📝 Notes
+
+Examples such as Meera's patient notes are fictional, and numbers marked as illustrative are for teaching only. Sources are listed at the bottom of each page.
+
+---
+
+<p align="center">
+  Made by <a href="https://github.com/sachinanm">Sachin Rana</a> · learning in public ·
+  <a href="https://linkedin.com/in/sachin-rana-da/">LinkedIn</a><br>
+  ⭐ If this helped you understand something, star the repo.
+</p>
