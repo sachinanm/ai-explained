@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Explained · Sachin Rana</title>
+<meta name="description" content="Interactive, beginner-friendly explainers on how AI works, built while learning in public.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a14;--card:#0f1424;--line:#232b45;--txt:#e5e7eb;--mute:#94a3b8;--teal:#5eead4;--vio:#a78bfa;--cor:#ff6f59;--amb:#fbbf24}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.6;min-height:100vh}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:80px 22px 60px}
+.tag{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--teal);letter-spacing:.12em}
+h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(40px,7vw,68px);line-height:1.05;margin:14px 0 16px;background:linear-gradient(90deg,var(--teal),var(--vio),var(--cor));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:#cbd5e1;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-top:46px}
+a.card{display:block;text-decoration:none;color:inherit;background:rgba(15,20,36,.88);border:1px solid var(--line);border-radius:18px;padding:24px;transition:transform .25s,border-color .25s,box-shadow .25s}
+a.card:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 10px 40px -12px var(--c)}
+.lvl{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--c)}
+.card h2{font-family:"Space Grotesk",sans-serif;font-size:23px;margin:8px 0}
+.card p{color:var(--mute);font-size:15px}
+.go{margin-top:16px;font-weight:500;color:var(--c)}
+.video{margin-top:50px;background:rgba(15,20,36,.88);border:1px solid var(--line);border-radius:18px;padding:22px}
+.video h3{text-align:center;font-family:"Space Grotesk",sans-serif;margin-bottom:12px}
+video{width:100%;max-width:520px;border-radius:12px;display:block;margin:0 auto}
+footer{margin-top:50px;color:var(--mute);font-size:14px}
+footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<canvas id="net"></canvas>
+<main>
+  <div class="tag">LEARNING IN PUBLIC · 2026–27</div>
+  <h1>AI, explained<br>one level at a time</h1>
+  <p class="lead">Interactive explainers I build while switching from data analytics to AI engineering. No maths wall, just real examples you can click, drag and play with.</p>
+
+  <div class="grid">
+    <a class="card" style="--c:var(--teal)" href="ai-to-genai-visually.html">
+      <div class="lvl">EXPLAINER 01</div>
+      <h2>AI to GenAI, visually</h2>
+      <p>From rules to machine learning to models that create. Where each one fits, with everyday examples.</p>
+      <div class="go">Open →</div>
+    </a>
+    <a class="card" style="--c:var(--vio)" href="how-a-neural-network-learns.html">
+      <div class="lvl">EXPLAINER 02</div>
+      <h2>How a neural network learns</h2>
+      <p>A tablet-inspection team, the knobs it turns and how gradient descent finds the right settings.</p>
+      <div class="go">Open →</div>
+    </a>
+    <a class="card" style="--c:var(--cor)" href="how-machines-learned-to-read.html">
+      <div class="lvl">EXPLAINER 03</div>
+      <h2>How machines learned to read</h2>
+      <p>A game in 8 levels: n-grams, Word2Vec, LSTMs, attention, transformers and what comes next.</p>
+      <div class="go">Play →</div>
+    </a>
+  </div>
+
+  <div class="video">
+    <h3>30 years of language AI in 30 seconds</h3>
+    <video src="how-machines-learned-to-read.mp4" controls muted playsinline preload="metadata"></video>
+  </div>
+
+  <footer>Built by Sachin Rana · <a href="https://linkedin.com/in/sachin-rana-da/">LinkedIn</a> · <a href="https://github.com/sachinanm">GitHub</a></footer>
+</main>
+<script>
+const cv=document.getElementById('net'),x=cv.getContext('2d');
+const W=["tokens","attention","RAG","embeddings","LSTM","transformer","agents","vectors","loss","gradient","weights","Qdrant","prompt","context","evals","MCP"];
+const cols=["#5eead4","#a78bfa","#ff6f59","#fbbf24"];let w,h,N=[];
+function size(){w=cv.width=innerWidth*devicePixelRatio;h=cv.height=innerHeight*devicePixelRatio;}
+size();addEventListener('resize',size);
+for(let i=0;i<W.length;i++)N.push({t:W[i],x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.00025,vy:(Math.random()-.5)*.00025,c:cols[i%4]});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){x.clearRect(0,0,w,h);const d=devicePixelRatio;
+ for(const n of N){if(!reduce){n.x+=n.vx;n.y+=n.vy;}if(n.x<0||n.x>1)n.vx*=-1;if(n.y<0||n.y>1)n.vy*=-1;}
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],dx=(a.x-b.x)*w,dy=(a.y-b.y)*h,dist=Math.hypot(dx,dy),max=260*d;
+  if(dist<max){x.strokeStyle=a.c;x.globalAlpha=.16*(1-dist/max);x.lineWidth=d;x.beginPath();x.moveTo(a.x*w,a.y*h);x.lineTo(b.x*w,b.y*h);x.stroke();}}
+ x.globalAlpha=.32;x.font=`${13*d}px JetBrains Mono, monospace`;x.textAlign='center';
+ for(const n of N){x.fillStyle=n.c;x.beginPath();x.arc(n.x*w,n.y*h,3*d,0,7);x.fill();x.fillText(n.t,n.x*w,n.y*h-9*d);}
+ x.globalAlpha=1;requestAnimationFrame(draw);}
+draw();
+</script>
+</body>
+</html>
