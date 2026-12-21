@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your answer is on the way · AI Explained</title>
+<meta name="description" content="Type a question and track it like a food order, from your phone to the model and back, token by token.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--butter:#FFD23F;--ink:#000;--paper:#fff;--chilli:#FF4D3D;--mint:#2EC4A0;--sky:#4D9DFF;--soft:#FFF3C4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--butter);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:18px;line-height:1.5}
+a{color:var(--ink);text-underline-offset:3px}
+:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.wrap{max-width:920px;margin:0 auto;padding:28px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:16px}
+h1{font-size:clamp(40px,7vw,76px);line-height:.98;letter-spacing:-.03em;margin:36px 0 14px;font-weight:800;text-wrap:balance}
+.lead{font-size:clamp(18px,2.4vw,22px);max-width:680px;margin:0 0 28px}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:24px}
+label{font-weight:800;display:block;margin-bottom:10px;font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+input[type=text]{flex:1 1 300px;min-width:0;font:inherit;font-size:20px;padding:14px 16px;border:4px solid var(--ink);border-radius:14px;background:var(--soft)}
+button{font:inherit;font-weight:800;font-size:18px;border:4px solid var(--ink);border-radius:14px;padding:12px 20px;background:var(--chilli);color:#fff;cursor:pointer;box-shadow:5px 5px 0 var(--ink);min-height:52px;transition:transform .12s ease-out,box-shadow .12s ease-out}
+button:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+button:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+button.ghost{background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips button{font-size:15px;padding:6px 12px;min-height:40px;box-shadow:3px 3px 0 var(--ink);background:var(--paper);color:var(--ink);font-weight:600}
+/* track */
+.trackcard{margin-top:34px}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0 6px}
+.line{position:absolute;left:10%;right:10%;top:25px;height:6px;background:var(--ink)}
+.fill{position:absolute;left:10%;top:25px;height:6px;background:var(--mint);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.stop{position:relative;text-align:center;font-weight:600;font-size:14px;line-height:1.15}
+.dot{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;border:4px solid var(--ink);background:var(--paper);display:grid;place-items:center;font-weight:800;font-size:22px;transition:background .3s,transform .3s}
+.stop.done .dot{background:var(--mint)}
+.stop.now .dot{background:var(--chilli);color:#fff;transform:scale(1.15);box-shadow:4px 4px 0 var(--ink)}
+.scoot{position:absolute;top:-34px;left:10%;transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;font-weight:600}
+.pill{background:var(--chilli);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;font-weight:800}
+.pill.ok{background:var(--mint);color:var(--ink)}
+/* steps */
+.step{margin-top:26px;opacity:.45;transition:opacity .4s}
+.step.on{opacity:1}
+.step h2{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}
+.step .what{margin:0 0 14px;max-width:700px}
+pre{margin:0;background:#111;color:#e8ffe9;border-radius:14px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5;border:4px solid var(--ink)}
+.checks p{margin:6px 0;display:flex;gap:10px;align-items:center;font-size:18px}
+.tick{width:26px;height:26px;flex:none}
+.tokens{display:flex;flex-wrap:wrap;gap:6px}
+.tok{border:3px solid var(--ink);border-radius:8px;padding:2px 8px;font-size:17px;white-space:pre;animation:pop .25s ease-out both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.count{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:16px}
+.bar .w{height:22px;border:3px solid var(--ink);border-radius:6px;background:var(--paper);overflow:hidden}
+.bar .w span{display:block;height:100%;background:var(--sky)}
+.bar.pick .w span{background:var(--chilli)}
+.bar.pick{font-weight:800}
+.bar .p{text-align:right;font-variant-numeric:tabular-nums}
+.chat{background:var(--soft);border:4px solid var(--ink);border-radius:18px;padding:16px 18px;min-height:90px;font-size:20px}
+.chat .you{background:var(--ink);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 14px;display:inline-block;margin-bottom:12px;max-width:100%}
+.caret{display:inline-block;width:10px;height:22px;background:var(--ink);vertical-align:-4px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.meters{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.meter{border:3px solid var(--ink);border-radius:12px;background:var(--paper);padding:8px 14px;font-weight:600;font-variant-numeric:tabular-nums}
+.say{margin-top:16px;background:var(--sky);border:4px solid var(--ink);border-radius:16px;padding:14px 18px}
+.say b{display:block}
+.note{font-size:15px;color:#333;margin-top:10px}
+.finale{margin-top:34px;background:var(--ink);color:#fff;border-radius:22px;padding:26px;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--chilli)}
+.finale h2{margin:0 0 8px;font-size:clamp(28px,4.5vw,42px);line-height:1.05}
+.finale .big{color:var(--butter)}
+.finale button{background:var(--butter);color:var(--ink)}
+details{margin-top:16px;background:#222;border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:800}
+footer{margin-top:48px;font-size:15px}
+@media (max-width:560px){.stop{font-size:11px}.dot{width:42px;height:42px;font-size:18px}.line,.fill{top:18px}.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 48px;font-size:14px}.card{padding:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="./">← AI Explained</a><span>Explainer 04</span></div>
+  <h1>Your answer is on the way.</h1>
+  <p class="lead">Type any question and track it like a food order: from your phone to the model and back, one token at a time.</p>
+
+  <form class="card" id="orderForm" autocomplete="off">
+    <label for="q">Your question</label>
+    <div class="row">
+      <input type="text" id="q" name="q" maxlength="160" value="AI engineer kaise bane?" spellcheck="false">
+      <button type="submit" id="go">Place order</button>
+    </div>
+    <div class="chips" aria-label="Try one of these">
+      <button type="button" data-q="Explain RAG like I'm 10">Explain RAG like I'm 10</button>
+      <button type="button" data-q="Best biryani in Bengaluru?">Best biryani in Bengaluru?</button>
+      <button type="button" data-q="Write a leave email to my manager">Write a leave email to my manager</button>
+    </div>
+  </form>
+
+  <section class="card trackcard" aria-labelledby="trackTitle">
+    <h2 id="trackTitle" style="margin:0 0 30px;font-size:22px">Order tracking</h2>
+    <div class="track" id="track">
+      <div class="line" aria-hidden="true"></div><div class="fill" id="fill" aria-hidden="true"></div>
+      <svg class="scoot" id="scoot" width="54" height="34" viewBox="0 0 54 34" aria-hidden="true"><circle cx="12" cy="26" r="6" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="42" cy="26" r="6" fill="#fff" stroke="#000" stroke-width="3"/><path d="M12 26h12l6-12h10l4 12" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="6" width="16" height="13" rx="2" fill="#FF4D3D" stroke="#000" stroke-width="3"/><path d="M34 8l6 0" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="stop" data-i="0"><div class="dot">1</div>Order placed</div>
+      <div class="stop" data-i="1"><div class="dot">2</div>Restaurant confirms</div>
+      <div class="stop" data-i="2"><div class="dot">3</div>Preparing</div>
+      <div class="stop" data-i="3"><div class="dot">4</div>Cooking</div>
+      <div class="stop" data-i="4"><div class="dot">5</div>Out for delivery</div>
+    </div>
+    <div class="status"><span id="statusText">Waiting for your order</span><span class="pill" id="statusPill">Not placed</span></div>
+    <p class="sr" id="live" aria-live="polite" style="position:absolute;left:-9999px"></p>
+  </section>
+
+  <section class="card step" id="s0">
+    <h2>1. Your question leaves your phone</h2>
+    <p class="what">The app packs your message into a request and sends it to the AI company's server. The model has no memory between calls, so the app sends the chat so far every time.</p>
+    <pre id="req">{ "messages": [ ... ] }</pre>
+    <div class="say"><b>Say it in an interview</b>“Each request is a stateless API call. The client sends the conversation history every time.”</div>
+  </section>
+
+  <section class="card step" id="s1">
+    <h2>2. The restaurant checks your order</h2>
+    <p class="what">Before any cooking starts, the server checks who you are, how many orders you've sent, and whether the request is safe.</p>
+    <div class="checks" id="checks"></div>
+    <div class="say"><b>Say it in an interview</b>“Before the model runs, the API layer handles authentication, rate limiting and safety checks.”</div>
+  </section>
+
+  <section class="card step" id="s2">
+    <h2>3. The kitchen gets the ingredients ready</h2>
+    <p class="what">A tokenizer cuts your text into pieces called tokens. Then the model reads all of them at once and saves notes in a KV cache. This is called prefill.</p>
+    <div class="tokens" id="tokens" aria-label="Your question as tokens"></div>
+    <p style="margin:16px 0 0"><span class="count" id="tokCount">0</span> <span style="font-weight:600">tokens in your question</span></p>
+    <p class="note">This page imitates a real tokenizer with simple rules, so counts are close, not exact. Real tokenizers learn their pieces from data, and they usually split Hindi and Hinglish into more pieces than English.</p>
+    <div class="say"><b>Say it in an interview</b>“During prefill, the model processes the full prompt in parallel and builds the KV cache.”</div>
+  </section>
+
+  <section class="card step" id="s3">
+    <h2>4. It cooks one bite at a time</h2>
+    <p class="what">At every step the model scores the possible next pieces, picks one, adds it, and goes again. Watch it choose.</p>
+    <p style="margin:0;font-weight:800" id="stepLabel">Next piece options</p>
+    <div class="bars" id="bars"></div>
+    <p class="note">A toy model with a tiny vocabulary, built for this page. Real models score tens of thousands of possible tokens at every step.</p>
+    <div class="say"><b>Say it in an interview</b>“Generation is autoregressive: the model produces one token at a time, each based on everything before it.”</div>
+  </section>
+
+  <section class="card step" id="s4">
+    <h2>5. Each word is sent the moment it's ready</h2>
+    <p class="what">Pieces stream to your screen as they are made. That's why answers appear word by word.</p>
+    <div class="chat" aria-live="polite"><div class="you" id="youMsg">…</div><div id="ans"></div></div>
+    <div class="meters">
+      <span class="meter">Time to first token: <b id="ttft">–</b></span>
+      <span class="meter">Tokens generated: <b id="outTok">–</b></span>
+    </div>
+    <p class="note">Times on this page are slowed down so you can see each step. Real ones are a fraction of a second.</p>
+    <div class="say"><b>Say it in an interview</b>“Responses are streamed token by token. Time to first token is mostly the prefill step.”</div>
+  </section>
+
+  <section class="finale" id="finale" hidden>
+    <h2>Delivered. Your question became <span class="big" id="finalCount">0</span> tokens.</h2>
+    <p>Now press “Order again” with the same question. Did you get the same answer?</p>
+    <div class="row"><button type="button" id="again">Order again</button></div>
+    <p id="diff" style="margin:14px 0 0;font-weight:600" aria-live="polite"></p>
+    <details>
+      <summary>Why did the answer change? (Spoiler: it's the quiz on my post)</summary>
+      <p style="margin:10px 0 0">The model doesn't always pick the top option. A setting called <b>temperature</b> adds a little randomness to each pick, like rolling weighted dice. Low temperature: safer and more repeatable. High: more varied. It did not learn from your first question; its weights never change during a chat.</p>
+    </details>
+  </section>
+
+  <footer>Made by <a href="https://www.linkedin.com/in/sachin-rana-da/">Sachin Rana</a> · <a href="./">More explainers</a>. The toy tokenizer and toy model on this page are simplified for learning.</footer>
+</div>
+
+<script>
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const wait=ms=>new Promise(r=>setTimeout(r,reduce.matches?0:ms));
+const $=id=>document.getElementById(id);
+const COLORS=['#FFD23F','#4D9DFF','#2EC4A0','#FFB3A7','#C9B6FF','#FFF3C4'];
+let running=false,lastAnswer=null,lastQ=null;
+
+function tokenize(text){
+  const raw=text.match(/\s?[A-Za-z\u00C0-\u024F]+|\s?\d{1,3}|\s?[^\sA-Za-z\d]|\s+/g)||[];
+  const out=[];
+  for(const t of raw){
+    const lead=t.startsWith(' ')?' ':'';const w=t.trim();
+    if(/^[A-Za-z\u00C0-\u024F]+$/.test(w)&&w.length>6){
+      let first=true;for(let i=0;i<w.length;i+=4){out.push((first?lead:'')+w.slice(i,i+4));first=false;}
+    } else out.push(t);
+  }
+  return out;
+}
+const SLOTS=[
+ ["Start","Begin","First,"],[" with"," by learning"," by practising"],[" Python"," coding"," the basics"],
+ [", then"," and then",". Next,"],[" learn how"," understand how"," study how"],[" LLMs"," transformers"," AI models"],
+ [" work."," think."," predict words."],[" Build"," Make"," Ship"],[" one real"," a small"," a useful"],
+ [" project"," app"," demo"],[" and share"," and post"," then share"],[" it."," it publicly."," what you learned."]];
+const LOGITS=[2.0,1.2,0.6], TEMP=0.8;
+function probs(){const e=LOGITS.map(l=>Math.exp(l/TEMP));const s=e.reduce((a,b)=>a+b);return e.map(x=>x/s);}
+function sample(p){let r=Math.random(),c=0;for(let i=0;i<p.length;i++){c+=p[i];if(r<c)return i;}return p.length-1;}
+
+function setStop(i,state){
+  document.querySelectorAll('.stop').forEach((s,k)=>{s.classList.toggle('done',k<i||state==='all');s.classList.toggle('now',k===i&&state!=='all');s.removeAttribute('aria-current');if(k===i&&state!=='all')s.setAttribute('aria-current','step');});
+  const pct=state==='all'?80:Math.min(i,4)*20;
+  $('fill').style.width=pct+'%';$('scoot').style.left=(10+(state==='all'?80:i*20))+'%';
+  document.querySelectorAll('.step').forEach((s,k)=>s.classList.toggle('on',k<=i||state==='all'));
+}
+function status(t,pill,ok){$('statusText').textContent=t;$('statusPill').textContent=pill;$('statusPill').classList.toggle('ok',!!ok);$('live').textContent=t;}
+function focusStep(i){const el=$('s'+i);if(el&&!reduce.matches)el.scrollIntoView({block:'nearest',behavior:'smooth'});}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function run(){
+  if(running)return;running=true;$('go').disabled=true;$('again').disabled=true;
+  const q=$('q').value.trim()||'AI engineer kaise bane?';
+  $('finale').hidden=true;$('tokens').innerHTML='';$('bars').innerHTML='';$('ans').innerHTML='';$('checks').innerHTML='';
+  $('ttft').textContent='–';$('outTok').textContent='–';$('tokCount').textContent='0';
+  // 1
+  setStop(0);status('Order placed. Sending your question…','Sending');focusStep(0);
+  $('req').textContent=JSON.stringify({model:"a-large-language-model",messages:[{role:"system",content:"You are a helpful assistant."},{role:"user",content:q}],stream:true},null,2);
+  await wait(1400);
+  // 2
+  setStop(1);status('The restaurant is checking your order…','Checking');focusStep(1);
+  const checks=[['Who are you?','API key is valid'],['Too many orders?','Rate limit: 1 of 60 this minute'],['Is it safe?','Safety check passed']];
+  for(const [a,b] of checks){const p=document.createElement('p');p.innerHTML='<svg class="tick" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#2EC4A0" stroke="#000" stroke-width="3"/><path d="M9 15l4 4 8-8" stroke="#000" stroke-width="3" fill="none"/></svg><span><b>'+a+'</b> '+b+'</span>';$('checks').append(p);await wait(550);}
+  await wait(300);
+  // 3
+  setStop(2);status('Preparing: cutting your question into tokens…','Preparing');focusStep(2);
+  const toks=tokenize(q);
+  for(let i=0;i<toks.length;i++){const s=document.createElement('span');s.className='tok';s.style.background=COLORS[i%COLORS.length];s.textContent=toks[i].replace(/ /g,'·');$('tokens').append(s);$('tokCount').textContent=i+1;await wait(Math.max(40,500/toks.length));}
+  await wait(700);
+  // 4 + 5 interleaved
+  setStop(3);status('Cooking your answer, one piece at a time…','Cooking');focusStep(3);
+  $('youMsg').textContent=q;
+  const p=probs();const chosen=[];const t0=performance.now();let first=true;
+  for(let s=0;s<SLOTS.length;s++){
+    const k=sample(p);chosen.push(k);
+    $('stepLabel').textContent='Piece '+(s+1)+' of '+SLOTS.length+': options';
+    $('bars').innerHTML=SLOTS[s].map((t,i)=>'<div class="bar'+(i===k?' pick':'')+'"><span>'+esc(t.trim())+(i===k?' ✓':'')+'</span><div class="w"><span style="width:'+Math.round(p[i]*100)+'%"></span></div><span class="p">'+Math.round(p[i]*100)+'%</span></div>').join('');
+    await wait(s<2?700:330);
+    if(first){$('ttft').textContent=((performance.now()-t0)/1000).toFixed(1)+' s (slowed)';first=false;setStop(4);status('Out for delivery: streaming to your screen…','On the way');}
+    const caret=$('ans').querySelector('.caret');if(caret)caret.remove();
+    $('ans').insertAdjacentHTML('beforeend',esc(SLOTS[s][k])+'<span class="caret" aria-hidden="true"></span>');
+    $('outTok').textContent=s+1;
+  }
+  const c=$('ans').querySelector('.caret');if(c)c.remove();
+  setStop(4,'all');status('Delivered!','Delivered',true);
+  $('finalCount').textContent=toks.length;
+  const ans=chosen.join(',');
+  if(lastQ===q&&lastAnswer!==null){$('diff').textContent=ans===lastAnswer?'Same answer this time. Try once more!':'Different answer, same question. Why? That\'s my quiz question.';}
+  else $('diff').textContent='';
+  lastAnswer=ans;lastQ=q;
+  $('finale').hidden=false;if(!reduce.matches)$('finale').scrollIntoView({block:'nearest',behavior:'smooth'});
+  running=false;$('go').disabled=false;$('again').disabled=false;
+}
+$('orderForm').addEventListener('submit',e=>{e.preventDefault();run();});
+$('again').addEventListener('click',()=>{if(!reduce.matches)window.scrollTo({top:$('orderForm').offsetTop,behavior:'smooth'});run();});
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{$('q').value=b.dataset.q;$('q').focus();}));
+</script>
+</body>
+</html>
