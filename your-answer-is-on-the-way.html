@@ -3,127 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Press Enter and watch LLM inference step by step: tokens, prefill, KV cache, decode and streaming.">
+<meta name="description" content="Press Enter and watch LLM inference step by step in 3D: tokens, prefill, KV cache, decode and streaming.">
 <title>What happens when you press Enter · AI Explained</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Radio+Canada+Big:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · v2.0.0 · redesign: full · theme: Grid · genre: editorial · signature: the KV cache grid that fills while the answer is generated */
-:root{color-scheme:light;--paper:oklch(97.5% .005 90);--ink:oklch(18% .02 266);--blue:oklch(43% .2 266);--deep:oklch(35% .17 266);--red:oklch(58% .22 28);--sun:oklch(87% .17 92);--line:oklch(84% .01 266);--mut:oklch(42% .02 266);--pale:oklch(93% .02 266);--white:oklch(99% .003 90);
---fd:"Radio Canada Big","Helvetica Neue",Arial,sans-serif;--fm:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root{color-scheme:light;--bg:#e2eae5;--ink:#2b3a36;--mut:#53645e;--card:#f6f9f6;--sage:#c4dace;--sky:#cddcec;--blush:#f4d5c8;--but:#f2e4b8;--ac:#e09a7e;--line:#2b3a3622;--fm:"JetBrains Mono",ui-monospace,Menlo,monospace;
+--clay:inset 0 -5px 9px #2b3a361f,inset 0 4px 7px #ffffffb0,0 12px 26px #3c5a4c24}
 *{box-sizing:border-box;min-width:0}html,body{overflow-x:clip}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--fd)}
-.band{padding-block:clamp(44px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:1200px;margin:auto}
-h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.02;margin:0;overflow-wrap:break-word}
-h1{font-size:clamp(44px,8vw,108px);max-width:9.5em}h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:24px;letter-spacing:-.02em;line-height:1.15}
-p{margin:12px 0;max-width:62ch}.sm{font-size:15px}.mut{color:var(--mut)}a{color:inherit;text-underline-offset:3px}
-.nav{display:inline-block;padding:12px 0;font-size:15px}
-.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:32px}
-button{font:600 16px/1.2 var(--fd);color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:0;min-height:46px;padding:9px 16px;cursor:pointer;text-align:left}
-button:hover{background:var(--pale)}button:active{background:var(--sun)}button[aria-pressed=true]{background:var(--ink);color:var(--white)}button:disabled{opacity:.45;cursor:default}
-.ent{background:var(--red);border-color:var(--red);color:var(--white)}.ent:hover{background:var(--ink);border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
-.r{display:flex;flex-wrap:wrap;gap:10px}
-/* stage */
-.stage{background:var(--blue);color:var(--white);padding-block:28px 40px}
-.ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:4px solid var(--white);margin:22px 0 26px}.ph span{padding:9px 4px 0 0;font-weight:600;font-size:clamp(13px,1.5vw,18px);opacity:.6}.ph .on{opacity:1;box-shadow:inset 0 5px 0 var(--sun);margin-top:-4px;padding-top:13px}.ph .was{opacity:1}
-.g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}@media(min-width:940px){.g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px}.g.e{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-.kt{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:8px}.kt b{font-weight:600}
-.kv{display:grid;gap:2px;grid-auto-rows:clamp(15px,2.2vw,27px)}
-.kv i{border:1px solid oklch(99% 0 0/.28)}.kv i.k{background:var(--white);border-color:var(--white)}.kv i.h{background:oklch(80% .07 266);border-color:transparent}.kv i.a{background:var(--red);border-color:var(--red)}
-.kv i.now{animation:cp .7s both;animation-delay:calc(var(--d)*90ms)}@keyframes cp{0%{background:transparent;transform:scale(.4)}35%,70%{background:var(--sun);transform:scale(1)}}
-.kv i.re{animation:re .7s both;animation-delay:calc(var(--d)*60ms)}@keyframes re{0%,100%{background:transparent}40%,75%{background:var(--sun)}}
-.ans{border-top:2px solid var(--white);margin-top:20px;padding-top:12px;font-size:clamp(21px,2.6vw,30px);line-height:1.3;min-height:4.4em;font-weight:600;letter-spacing:-.01em}.ans .last{background:var(--red);padding:0 .12em}.ans small{display:block;font-size:15px;font-weight:400;letter-spacing:0;opacity:.85;margin-bottom:4px}
-.pan{background:var(--white);color:var(--ink);padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:14px}.pan p{margin:0}.pan h3{font-size:28px}
-.det{min-height:150px}
-pre{font:400 13px/1.55 var(--fm);margin:0;background:var(--pale);padding:12px 14px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.chips{display:flex;flex-wrap:wrap;gap:4px;font:400 14px/1.2 var(--fm)}.chips span{background:var(--pale);padding:6px 7px;white-space:pre}.chips span small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.chips .u{background:var(--sun)}
-.pb{display:grid;gap:7px}.pb div{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;gap:10px;align-items:center;font:400 14px/1.2 var(--fm)}.pb s{display:block;height:24px;background:var(--pale);text-decoration:none}.pb s u{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .3s}.pb .ch{font-weight:600}.pb .ch u{background:var(--red)}.pb em{font-style:normal;text-align:right}
-.ctl{display:grid;gap:16px;margin-top:26px;grid-template-columns:minmax(0,1fr)}@media(min-width:760px){.ctl{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}.ctl>div{border-top:2px solid var(--white);padding-top:10px}.ctl p{font-size:15px;margin:8px 0 0}
-input[type=range]{width:100%;height:40px;accent-color:var(--sun);margin:0;display:block}label{font-weight:600}
-.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}@media(min-width:760px){.met{grid-template-columns:repeat(4,minmax(0,1fr))}}.met b{display:block;font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.met span{font-size:15px}
-@media(max-width:939px){.live{display:flex;flex-direction:column}.live .pan{order:-1}.det{min-height:0}}
-/* rest */
-.hero{display:grid;grid-template-columns:minmax(0,1fr);background:var(--paper);margin-top:calc(-1*env(safe-area-inset-top,0px))}
-.hl{padding:calc(env(safe-area-inset-top,0px) + 34px) max(5vw,16px) 26px}.hl h1{font-size:clamp(54px,9.4vw,150px);letter-spacing:-.045em;line-height:.93;max-width:none}.hl p{font-size:clamp(19px,1.8vw,24px);line-height:1.35;margin-top:22px;max-width:24em}
-.hr{background:var(--blue);color:var(--white);padding:34px max(5vw,16px) 40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px}
-.box{background:var(--white);color:var(--ink);width:100%;max-width:560px;padding:17px 20px;font-size:clamp(20px,2vw,27px);font-weight:600;letter-spacing:-.01em;min-height:66px}.car{display:inline-block;width:3px;height:1.1em;background:var(--red);vertical-align:-.18em;margin-left:3px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
-.key3{border:0;padding:0;width:min(100%,430px);height:clamp(158px,21vw,248px);background:oklch(38% .16 28);color:var(--white);box-shadow:0 20px 0 oklch(26% .12 266)}.key3:hover,.key3:active{background:oklch(38% .16 28)}
-.key3 span{display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding:22px 26px;background:var(--red);transform:translateY(-22px);transition:transform .09s}.key3:hover span{transform:translateY(-17px)}.key3:active span,.key3.dn span{transform:none}
-.key3 b{font-size:clamp(44px,5.4vw,78px);letter-spacing:-.045em;line-height:.9}.key3 svg{width:clamp(54px,6vw,86px);align-self:flex-start}
-.key3{margin-top:22px}.hint{margin:22px 0 0;font-weight:600}.hr .qs button{min-height:44px}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,56fr) minmax(0,44fr);min-height:min(100vh,860px)}.hl{padding-right:0;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:44px}.hl h1{font-size:clamp(76px,9.6vw,156px)}.hr{padding-left:4vw}}
-.cards{display:grid;gap:12px;margin:34px 0 0;grid-template-columns:minmax(0,1fr)}.cards>div{padding:20px;display:flex;flex-direction:column}.cards h3{font-size:28px;margin-top:20px}.cards p{margin:8px 0 0;font-size:16px;line-height:1.4}
-@media(min-width:620px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.cards>div{grid-column:span 3}.cards .c5{grid-column:span 6}}@media(min-width:1000px){.cards>div{grid-column:span 2}.cards .c4,.cards .c5{grid-column:span 3}}
-.c1{background:var(--sun)}.c2{background:var(--blue);color:var(--white)}.c3{background:var(--ink);color:var(--white)}.c4{background:var(--red);color:var(--white)}.c5{background:var(--pale)}
-.fig{height:128px;display:flex;align-items:center;gap:5px;overflow:hidden}.fig i{font-style:normal}
-.f1 i{background:var(--ink);color:var(--white);font:600 15px/1 var(--fm);padding:14px 9px;animation:f1 4.5s infinite}.f1 i:nth-child(1){--x:12px}.f1 i:nth-child(2){--x:6px}.f1 i:nth-child(3){--x:0px}.f1 i:nth-child(4){--x:-6px}.f1 i:nth-child(5){--x:-12px}@keyframes f1{0%,12%{transform:translateX(var(--x))}30%,88%{transform:none}100%{transform:translateX(var(--x))}}
-.f2 i,.f4 i{flex:1;height:104px;border:2px solid var(--white);position:relative}.f2 i:after,.f4 i:after{content:"";position:absolute;inset:0;background:var(--white)}.f2 i:after{transform-origin:top;animation:f2 4.5s infinite}@keyframes f2{0%,10%{transform:scaleY(0)}38%,90%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.f3{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center}.f3 i{height:49px;display:grid;place-items:center;font-weight:700;font-size:20px;background:var(--white);color:var(--ink);animation:f3 4.5s infinite}.f3 i:nth-child(n+6){background:var(--sun)}.f3 i:nth-child(5n+2){animation-delay:.18s}.f3 i:nth-child(5n+3){animation-delay:.36s}.f3 i:nth-child(5n+4){animation-delay:.54s}.f3 i:nth-child(5n){animation-delay:.72s}@keyframes f3{0%{opacity:.15}16%,86%{opacity:1}100%{opacity:.15}}
-.f4 i:after{animation:f4 4.5s infinite backwards}#idea h2{text-wrap:balance}.f4 i:nth-child(2):after{animation-delay:.4s}.f4 i:nth-child(3):after{animation-delay:.8s}.f4 i:nth-child(4):after{animation-delay:1.2s}.f4 i:nth-child(5):after{animation-delay:1.6s}.f4 i:nth-child(6):after{animation-delay:2s}.f4 i:nth-child(7):after{animation-delay:2.4s}@keyframes f4{0%{transform:scale(0)}7%,44%{transform:none;opacity:1}56%,100%{transform:none;opacity:0}}
-.f5 b{font-size:17px}.f5 i{height:58px;background:var(--red);flex:1}.f5 i:first-of-type{flex:7;background:var(--blue)}
-.map{display:grid;gap:28px;margin-top:44px;border-top:4px solid var(--ink);padding-top:28px}@media(min-width:760px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1040px){.map{grid-template-columns:4fr 5fr 4fr;gap:40px}}
-.map ol{margin:12px 0 0;padding-left:1.3em}.map li{margin-bottom:7px}.map .try{background:var(--sun);padding:20px;align-self:start}.try p{margin:10px 0 0}@media(min-width:760px) and (max-width:1039px){.map .try{grid-column:span 2}}
-.mini{background:var(--blue);padding:16px;display:grid;gap:9px;grid-template-columns:3fr 2fr;grid-template-rows:20px 88px 44px 40px;align-self:start}.mini div{position:relative}.mini u{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;background:var(--red);color:var(--white);font-weight:700;font-size:16px;text-decoration:none;display:grid;place-items:center}
-.m1{grid-column:1/3;border-top:4px solid var(--white)}.m1 u{top:9px!important}.m2{background:repeating-linear-gradient(90deg,var(--white) 0 9px,transparent 9px 12px)}.m3{background:var(--white);grid-row:2/4;grid-column:2}.m4{border-top:2px solid var(--white)}.m5{grid-column:1/3;border-top:2px solid var(--white)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:12px}.key span{display:flex;align-items:center;gap:7px}.key i{width:15px;height:15px;border:1px solid var(--white)}
-.iv{background:var(--sun);padding:12px 14px;font-size:16px;line-height:1.4;margin-top:auto}.iv b{display:block;font-size:14px}
-.met small{font-size:.45em;letter-spacing:0;margin-left:.15em}@media(min-width:760px){.met{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
-.calc{background:var(--ink);color:var(--white)}.calc h2{max-width:12em}.calc .big span{font-size:.4em;letter-spacing:0}.gpu{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:18px 0 8px}.gpu i{aspect-ratio:1;border:1px solid oklch(99% 0 0/.35)}.gpu i.f{background:var(--sun);border-color:var(--sun)}.gpu.over i{background:var(--red);border-color:var(--red)}.calc code{font:14px var(--fm);overflow-wrap:anywhere}
-.fix{border-top:4px solid var(--ink);margin-top:28px}.fix>div{display:grid;gap:2px 28px;padding:18px 0;border-bottom:1px solid var(--line)}@media(min-width:760px){.fix>div{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr) minmax(0,2fr);align-items:baseline}}.fix h3{letter-spacing:-.02em}.fix p{margin:0}.fix b{font-weight:600}
-input[type=text]{width:100%;font:400 18px/1.3 var(--fd);padding:13px 14px;border:2px solid var(--ink);border-radius:0;background:var(--white);color:var(--ink)}
-.big{font-size:clamp(70px,11vw,150px);font-weight:700;letter-spacing:-.05em;line-height:.95}
-.duo{display:grid;gap:0;margin-top:30px}@media(min-width:760px){.duo{grid-template-columns:1fr 1fr}}.duo>div{padding:clamp(20px,3vw,40px)}.duo .p{background:var(--ink);color:var(--white)}.duo .d{background:var(--red);color:var(--white)}.duo h3{font-size:clamp(34px,4vw,52px)}.duo dl{margin:18px 0 0}.duo dt{font-weight:600;margin-top:12px;border-top:1px solid oklch(99% 0 0/.4);padding-top:10px}.duo dd{margin:2px 0 0}
-.words{display:grid;gap:22px 44px;margin:28px 0 0}@media(min-width:760px){.words{grid-template-columns:repeat(3,minmax(0,1fr))}}.words div{border-top:3px solid var(--ink);padding-top:10px}.words dt{font-weight:700;font-size:20px;letter-spacing:-.02em}.words dd{margin:4px 0 0}
-.say{background:var(--sun)}.say ol{margin:24px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:18px}.say li{counter-increment:n;display:grid;grid-template-columns:2.2em minmax(0,1fr);font-size:clamp(18px,2vw,23px);line-height:1.35;max-width:52em}.say li:before{content:counter(n);font-weight:700;font-size:1.5em;line-height:1}
-details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:600;font-size:20px;line-height:1.3;padding:18px 0}details p{margin:0 0 20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1220px;margin:auto}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(38px,4.9vw,64px)}h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:22px;letter-spacing:-.015em}
+p{margin:12px 0;max-width:62ch}.sm{font-size:15px}.mut{color:var(--mut)}a{color:inherit;text-underline-offset:3px}.nav{display:inline-block;padding:10px 0;font-size:15px}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:17px;min-height:48px;padding:11px 18px;cursor:pointer;box-shadow:var(--clay);transition:transform .12s,background-color .2s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(3px)}button[aria-pressed=true]{background:var(--sage)}button:disabled{opacity:.45;cursor:default;transform:none}
+.ent{background:var(--ac);font-size:18px;padding-inline:26px}:focus-visible{outline:3px solid #3f6f60;outline-offset:3px}
+.r{display:flex;flex-wrap:wrap;gap:11px}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:10px}
+.tg{display:grid;gap:8px 56px;align-items:end;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.tg{grid-template-columns:minmax(0,7fr) minmax(0,6fr)}}.tg p{font-size:18px}
+.stage{padding-top:14px}
+.ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:20px 0 0}.ph span{background:#2b3a3612;border-radius:12px;text-align:center;padding:8px 2px;font-weight:600;font-size:clamp(12.5px,1.4vw,16px);color:var(--mut);transition:background-color .3s}.ph .was{background:var(--sage);color:var(--ink)}.ph .on{background:var(--ac);color:var(--ink);box-shadow:var(--clay)}
+.g{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}@media(min-width:960px){.g{grid-template-columns:minmax(0,15fr) minmax(0,9fr);gap:34px;align-items:center}.g.e{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}}
+.cv{position:relative;height:clamp(230px,56vw,460px)}@media(min-width:960px){.cv{height:min(48vh,420px);margin-left:-3vw}}.go{margin-top:6px}@media(max-width:480px){.go button{padding-inline:14px}.go .ent{padding-inline:18px}}.cv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:pointer;touch-action:pan-y;display:block}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mut)}.key span{display:flex;align-items:center;gap:7px}.key i{width:17px;height:17px;border-radius:6px;box-shadow:inset 0 -2px 3px #2b3a3630}
+.ans{font-size:clamp(20px,2.3vw,28px);line-height:1.3;min-height:3.5em;font-weight:600;letter-spacing:-.015em;margin-top:16px}.ans .last{background:var(--ac);border-radius:9px;padding:0 .2em}.ans small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--mut);margin-bottom:3px}
+.pan{background:var(--card);border-radius:30px;box-shadow:var(--clay);padding:clamp(20px,2.4vw,30px);display:flex;flex-direction:column;gap:14px}.pan p{margin:0}.pan h3{font-size:27px}.det{min-height:128px}
+pre{font:400 13px/1.55 var(--fm);margin:0;background:var(--bg);border-radius:14px;padding:13px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:5px;font:400 14px/1.2 var(--fm)}.chips span{background:var(--bg);border-radius:10px;padding:7px 8px;white-space:pre}.chips span small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.chips .u{background:var(--but)}
+.pb{display:grid;gap:8px}.pb div{display:grid;grid-template-columns:6.6em minmax(0,1fr) 3em;gap:10px;align-items:center;font:400 14px/1.2 var(--fm)}.pb s{display:block;height:24px;border-radius:9px;background:var(--bg);overflow:hidden;text-decoration:none}.pb s u{display:block;height:100%;border-radius:9px;background:#9db9d8;transform-origin:left;transition:transform .3s}.pb .ch{font-weight:600}.pb .ch u{background:var(--ac)}.pb em{font-style:normal;text-align:right}
+.iv{background:var(--but);border-radius:18px;padding:13px 16px;font-size:16px;line-height:1.4}.iv b{display:block;font-size:14px}
+.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}@media(min-width:760px){.met{grid-template-columns:repeat(5,minmax(0,1fr))}}.met>div{background:var(--card);border-radius:20px;padding:15px 17px;box-shadow:0 6px 16px #3c5a4c14}.met b{display:block;font-size:clamp(28px,3vw,40px);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.met small{font-size:.5em;margin-left:.15em}.met span{font-size:15px;color:var(--mut)}
+.ctl{display:grid;gap:12px;margin-top:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:760px){.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}.ctl>div{background:var(--sky);border-radius:24px;padding:18px 20px}.ctl>div:nth-child(2){background:var(--sage)}.ctl>div:nth-child(3){background:var(--blush)}.ctl p{font-size:15px;margin:10px 0 0}.ctl button[aria-pressed=true]{background:var(--ac)}
+input[type=range]{width:100%;height:40px;accent-color:#c2735a;margin:0;display:block}label{font-weight:600}
+.cards{display:grid;gap:16px;margin-top:28px;grid-template-columns:minmax(0,1fr)}@media(min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1040px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.cards>div{border-radius:26px;padding:20px;box-shadow:var(--clay)}.cards p{margin:8px 0 0;font-size:16px;line-height:1.42}.cards h3{margin-top:14px}.c1{background:var(--but)}.c2{background:var(--sky)}.c3{background:var(--sage)}.c4{background:var(--blush)}.c5{background:var(--card)}
+.fig{height:84px;display:flex;align-items:center;gap:5px}.fig i{font-style:normal;flex:1;height:38px;border-radius:10px;background:#fff;box-shadow:inset 0 -3px 5px #2b3a3626;display:grid;place-items:center;font-weight:700;font-size:13px}
+.f2 i{animation:hp 3.2s infinite}@keyframes hp{0%,30%,100%{transform:none}15%{transform:translateY(-22px)}}
+.f3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:center}.f3 i:nth-child(n+5){background:var(--but)}
+.f4 i{animation:pp 4s infinite backwards}.f4 i:nth-child(2){animation-delay:.45s}.f4 i:nth-child(3){animation-delay:.9s}.f4 i:nth-child(4){animation-delay:1.35s}.f4 i:nth-child(5){animation-delay:1.8s}@keyframes pp{0%{transform:scale(0)}9%,100%{transform:none}}
+.f1 i:nth-child(1){flex:1.6}.f1 i:nth-child(2){flex:1.5}.f5 i:first-child{flex:4;background:#a9c4dd}.f5 i{background:var(--ac)}
+input[type=text]{width:100%;font:500 18px/1.3 Figtree,sans-serif;padding:15px 18px;border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 3px 7px #2b3a3624;color:var(--ink)}
+.big{font-size:clamp(60px,8vw,108px);font-weight:700;letter-spacing:-.05em;line-height:1}
+.duo{display:grid;gap:18px;margin-top:28px}@media(min-width:760px){.duo{grid-template-columns:1fr 1fr}}.duo>div{border-radius:32px;padding:clamp(22px,3vw,38px);box-shadow:var(--clay)}.duo .p{background:var(--sky)}.duo .d{background:var(--blush)}.duo h3{font-size:36px}.duo dl{margin:16px 0 0}.duo dt{font-weight:600;font-size:15px;color:#46574f;margin-top:11px}.duo dd{margin:1px 0 0;font-size:18px}
+.calc>.in{background:var(--card);border-radius:36px;box-shadow:var(--clay);padding:clamp(22px,4vw,52px)}.calc .big span{font-size:.34em;letter-spacing:-.01em}.gpu{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:16px 0 8px}.gpu i{aspect-ratio:1;border-radius:28%;background:var(--bg)}.gpu i.f{background:#93b8a6;box-shadow:inset 0 -2px 3px #2b3a3630}.gpu.over i{background:var(--ac)}.calc code{font:14px var(--fm);overflow-wrap:anywhere}
+.fix{display:grid;gap:14px;margin-top:28px}@media(min-width:760px){.fix{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1040px){.fix{grid-template-columns:repeat(3,minmax(0,1fr))}}.fix>div{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 16px #3c5a4c14}.fix p{margin:8px 0 0;font-size:16px;line-height:1.42}.fix b{font-weight:600}
+.words{display:grid;gap:14px 30px;margin:26px 0 0}@media(min-width:760px){.words{grid-template-columns:repeat(3,minmax(0,1fr))}}.words dt{font-weight:700;font-size:19px}.words dd{margin:2px 0 8px}
+.say>.in{background:var(--but);border-radius:36px;box-shadow:var(--clay);padding:clamp(22px,4vw,52px)}.say ol{margin:20px 0 0;padding-left:1.3em;font-size:19px;max-width:52em}.say li{margin-bottom:12px}.say li::marker{font-weight:700}
+#tk span{background:var(--card);box-shadow:0 4px 10px #3c5a4c14}#qa{display:grid;gap:10px}details{background:var(--card);border-radius:20px;padding:0 20px}summary{cursor:pointer;font-weight:600;font-size:18px;line-height:1.3;padding:16px 0}details p{margin:0 0 18px}
+.band+.band{padding-top:0}.stage+.band{padding-top:clamp(36px,5vw,64px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="hero"><div class="hl"><a class="nav" href="./" style="align-self:flex-start">Back to AI Explained</a><h1>What happens when you press Enter</h1><p>Watch an LLM turn one question into an answer, token by token.</p></div>
-<div class="hr"><div class="box"><span id="hq"></span><i class="car"></i></div>
-<button class="key3" id="big" aria-label="Press Enter to run the model"><span><b>Enter</b><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M56 6v18H12M24 11L11 24l13 13" fill="none" stroke="currentColor" stroke-width="7"/></svg></span></button>
-<p class="hint">Press it, or hit Enter on your keyboard</p><div class="r qs"></div></div></header>
-
-<section class="band" id="idea"><div class="in"><h2>The model does not write the answer in one go</h2>
-<p style="font-size:19px">When you send a question to ChatGPT, Claude or a RAG app, the model runs a process called <b>inference</b>. It has these stages, and you are about to run them.</p>
-<div class="cards">
-<div class="c1"><div class="fig f1"><i>What</i><i>does</i><i>RAG</i><i>do</i><i>?</i></div><h3>Tokenize</h3><p>Your text is split into small pieces called tokens. Each one becomes a number, its token ID.</p></div>
-<div class="c2"><div class="fig f2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Prefill</h3><p>The model reads your whole prompt together. This is the wait before the first word.</p></div>
-<div class="c3"><div class="fig f3"><i>K</i><i>K</i><i>K</i><i>K</i><i>K</i><i>V</i><i>V</i><i>V</i><i>V</i><i>V</i></div><h3>KV cache</h3><p>Each layer saves a key and a value for every token, so nothing has to be read again.</p></div>
-<div class="c4"><div class="fig f4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Decode</h3><p>The answer is written one token at a time: score the options, pick one, add it, repeat.</p></div>
-<div class="c5"><div class="fig f5"><b>TTFT</b><i></i><i></i><i></i><i></i><i></i><b>TPOT</b></div><h3>TTFT and TPOT</h3><p>Time to first token, and time per output token. This is how companies measure LLM speed.</p></div>
-</div>
-<div class="map"><div class="mini" aria-hidden="true"><div class="m1"><u>1</u></div><div class="m2"><u>2</u></div><div class="m3"><u>3</u></div><div class="m4"><u>4</u></div><div class="m5"><u>5</u></div></div>
-<div><h3>How to read the screen below</h3><ol><li><b>Stage line:</b> which stage is running now.</li><li><b>KV cache grid:</b> one column is one token, and one row is one layer.</li><li><b>Step panel:</b> what the model is doing, and how to say it in an interview.</li><li><b>Streamed answer:</b> it grows by one token at each decode step.</li><li><b>Numbers:</b> speed, and how many tokens the model has computed.</li></ol></div>
-<div class="try"><h3>Try this</h3><p>Run it once. Then turn the <b>KV cache</b> off and run it again. The whole grid turns yellow at every step, because every token has to be computed again.</p></div></div>
-</div></section>
-
-<section class="band stage"><div class="in">
-<div class="r qs" style="margin-bottom:4px"></div><div class="ph" id="ph"></div>
-<div class="g live"><div>
-<div class="kt"><b>KV cache</b><span id="kn"></span></div><div class="kv" id="kv" role="img" aria-label="KV cache: one column per token, one row per layer"></div>
-<div class="key"><span><i style="background:var(--white)"></i>prompt token, stored</span><span><i style="background:var(--red)"></i>answer token, stored</span><span><i style="background:var(--sun)"></i>being computed now</span></div>
-<div class="ans"><small>Streamed answer</small><span id="ans"></span></div></div>
-<div class="pan"><h3 id="pt"></h3><p id="px" aria-live="polite"></p><div class="det" id="det"></div><div class="iv"><b>Say it in an interview</b><span id="iv"></span></div><div class="r go"><button class="ent" id="pl">Press Enter</button><button id="nx">Next step</button><button id="rs">Restart</button></div></div></div>
+<header class="band top"><div class="in"><a class="nav" href="./">Back to AI Explained</a><div class="tg"><h1>What happens when you press Enter</h1><p>When you send a question to ChatGPT, Claude or a RAG app, the model does not write the answer in one go. It runs a process called <b>inference</b>. Press Enter below and watch each stage happen. Every clay block is something the model computes and keeps.</p></div></div></header>
+<section class="band stage"><div class="in"><div class="r" id="qs"></div><div class="ph" id="ph"></div>
+<div class="g"><div><div class="cv" id="cv" role="img" aria-label="3D clay blocks. Each column is a token and each row above it is a model layer."></div>
+<div class="r go"><button class="ent" id="pl">Press Enter</button><button id="nx">Next step</button><button id="rs">Restart</button></div>
+<div class="ans"><small>Streamed answer</small><span id="ans"></span></div>
+<div class="key"><span><i style="background:#f6f1e4"></i>token</span><span><i style="background:#a9c9b9"></i>prompt, stored in each layer</span><span><i style="background:#e3a58f"></i>answer, stored in each layer</span></div></div>
+<div class="pan"><h3 id="pt"></h3><p id="px" aria-live="polite"></p><div class="det" id="det"></div><div class="iv"><b>Say it in an interview</b><span id="iv"></span></div></div></div>
 <div class="met"><div><b id="m1"></b><span>prompt tokens</span></div><div><b id="m2"></b><span>time to first token</span></div><div><b id="m5"></b><span>time per output token</span></div><div><b id="m3"></b><span>output tokens</span></div><div><b id="m4"></b><span>tokens computed so far</span></div></div>
 <div class="ctl"><div><label for="t" id="tl"></label><input type="range" id="t" min="0" max="15" value="8"><p>Low picks the top token. High spreads the choice out.</p></div><div><button id="hi" aria-pressed="false">Add long chat history</button><p>Tap to add 1,200 tokens to the prompt. Watch the time to first token.</p></div><div><button id="ca" aria-pressed="false">Turn KV cache off</button><p>Tap to turn it off. Every step must then compute all earlier tokens again.</p></div></div>
-<p class="sm" style="margin-top:26px">One column is one token and one row is one layer. This shows 8 layers, while real models have dozens. The model, probabilities, token IDs and timings here are small samples for learning.</p>
+<p class="sm mut" style="margin-top:20px">Each column is a token. The cream block is the token itself, and the four coloured blocks above it are four model layers. Real models have dozens. The probabilities, token IDs and timings are small samples for learning.</p>
 </div></section>
+
+<section class="band"><div class="in"><h2>The five ideas you just watched</h2><div class="cards">
+<div class="c1"><div class="fig f1"><i>What</i><i>does</i><i>RAG</i><i>do</i><i>?</i></div><h3>Tokenize</h3><p>Your text is split into small pieces called tokens. Each one becomes a number, its token ID.</p></div>
+<div class="c2"><div class="fig f2"><i></i><i></i><i></i><i></i><i></i></div><h3>Prefill</h3><p>The model reads your whole prompt together. This is the wait before the first word.</p></div>
+<div class="c3"><div class="fig f3"><i>K</i><i>K</i><i>K</i><i>K</i><i>V</i><i>V</i><i>V</i><i>V</i></div><h3>KV cache</h3><p>Each layer saves a key and a value for every token, so nothing has to be read again.</p></div>
+<div class="c4"><div class="fig f4"><i></i><i></i><i></i><i></i><i></i></div><h3>Decode</h3><p>The answer is written one token at a time: score the options, pick one, add it, repeat.</p></div>
+<div class="c5"><div class="fig f5"><i>TTFT</i><i></i><i></i><i></i></div><h3>TTFT and TPOT</h3><p>Time to first token, and time per output token. This is how companies measure LLM speed.</p></div></div>
+<p style="margin-top:22px"><b>Try this:</b> turn the KV cache off and run it again. Every block has to be computed again for each new token. That is why the KV cache matters.</p></div></section>
 
 <section class="band"><div class="in g e"><div><h2>Type anything and see its tokens</h2><p>The model never reads letters or words. A tokenizer splits text into tokens and turns each one into an ID.</p><p class="mut sm">This uses simple rules to imitate a tokenizer, so counts are close, not exact. Hindi and Hinglish usually need more tokens than English, so they cost more and fill the context faster.</p></div>
 <div><label for="tx">Your text</label><input type="text" id="tx" maxlength="140" value="Regulatory documents ka summary banao" spellcheck="false" autocomplete="off"><div style="display:flex;align-items:baseline;gap:14px;margin:12px 0"><span class="big" id="tc"></span><span>tokens</span></div><div class="chips" id="tk"></div></div></div></section>
 
-<section class="band" style="padding-top:0"><div class="in"><h2>Prefill and decode are two different jobs</h2><div class="duo"><div class="p"><h3>Prefill</h3><dl><dt>What it does</dt><dd>Reads the whole prompt and fills the KV cache</dd><dt>How</dt><dd>All prompt tokens in parallel, once</dd><dt>What you feel</dt><dd>The wait before the first word</dd><dt>Metric</dt><dd>TTFT, time to first token</dd><dt>Bottleneck</dt><dd>Compute-bound: limited by GPU maths speed</dd><dt>Slower when</dt><dd>The prompt is long</dd></dl></div><div class="d"><h3>Decode</h3><dl><dt>What it does</dt><dd>Generates the answer</dd><dt>How</dt><dd>One token at a time, in a loop</dd><dt>What you feel</dt><dd>The speed of words appearing</dd><dt>Metric</dt><dd>TPOT, time per output token</dd><dt>Bottleneck</dt><dd>Memory-bound: limited by GPU memory bandwidth</dd><dt>Slower when</dt><dd>The answer is long</dd></dl></div></div></div></section>
+<section class="band"><div class="in"><h2>Prefill and decode are two different jobs</h2><div class="duo"><div class="p"><h3>Prefill</h3><dl><dt>What it does</dt><dd>Reads the whole prompt and fills the KV cache</dd><dt>How</dt><dd>All prompt tokens in parallel, once</dd><dt>What you feel</dt><dd>The wait before the first word</dd><dt>Metric</dt><dd>TTFT, time to first token</dd><dt>Bottleneck</dt><dd>Compute-bound: limited by GPU maths speed</dd><dt>Slower when</dt><dd>The prompt is long</dd></dl></div><div class="d"><h3>Decode</h3><dl><dt>What it does</dt><dd>Generates the answer</dd><dt>How</dt><dd>One token at a time, in a loop</dd><dt>What you feel</dt><dd>The speed of words appearing</dd><dt>Metric</dt><dd>TPOT, time per output token</dd><dt>Bottleneck</dt><dd>Memory-bound: limited by GPU memory bandwidth</dd><dt>Slower when</dt><dd>The answer is long</dd></dl></div></div></div></section>
 
 <section class="band calc"><div class="in g e"><div><h2>The KV cache eats GPU memory</h2><p>Every token of every active user stays in GPU memory while the answer is generated. Often this limit, not compute, decides how many users one GPU can serve.</p><p class="sm">Example: Llama 3 8B, 16-bit. 32 layers, 8 KV heads, 128 dimensions per head.<br><code>2 x 32 x 8 x 128 x 2 bytes = 128 KB per token</code></p><p class="sm">The 2 at the start is for one key and one value.</p></div>
 <div><label for="cx" id="cl"></label><input type="range" id="cx" min="0" max="7" value="3"><label for="us" id="ul"></label><input type="range" id="us" min="1" max="100" value="20"><div class="big" id="gb" style="margin-top:14px"></div><div class="gpu" id="gu" aria-hidden="true"></div><p id="gt" aria-live="polite"></p></div></div></section>
 
 <section class="band"><div class="in"><h2>How companies serve it faster</h2><div class="fix" id="fx"></div></div></section>
 
-<section class="band" style="padding-top:0"><div class="in"><h2>The words to use</h2><dl class="words" id="wo"></dl></div></section>
+<section class="band"><div class="in"><h2>The words to use</h2><dl class="words" id="wo"></dl></div></section>
 
 <section class="band say"><div class="in"><h2>“What happens when a user sends a prompt?”</h2><ol>
 <li>The client sends a stateless API request with the full message history. The server checks authentication, rate limits and safety.</li>
@@ -134,16 +97,17 @@ details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:600;f
 
 <section class="band"><div class="in"><h2>Practise these out loud</h2><div id="qa" style="margin-top:26px"></div><p class="sm mut" id="src" style="margin-top:28px"></p></div></section>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const QS=[['What does RAG do?',[['RAG','It'],[' retrieves',' finds',' fetches'],[' relevant',' useful',' matching'],[' documents',' chunks',' text'],[' and',' then'],[' gives',' passes',' sends'],[' that',' the'],[' context',' evidence',' text'],[' to'],[' the',' your'],[' LLM',' model'],[' before',' so'],[' it answers',' it replies'],['.','!']]],
-['AI engineer kaise bane?',[['Pehle','Abhi','Aaj'],[' Python',' coding',' basics'],[' seekho',' padho'],[',',' aur'],[' phir',' fir'],[' LLMs',' RAG',' transformers'],[' samjho',' padho'],[' aur',','],[' ek'],[' real',' chhota',' useful'],[' project',' app',' demo'],[' banao',' likho'],['.','!']]],
-['Why is the sky blue?',[['Sunlight','Light'],[' hits',' enters',' meets'],[' the',' our'],[' atmosphere',' air'],[' and',', and'],[' blue',' its blue'],[' light',' part'],[' scatters',' spreads'],[' the most',' strongly',' more'],['.','!']]]];
+const QS=[['What does RAG do?',[['RAG','It'],[' retrieves',' finds',' fetches'],[' relevant',' useful',' matching'],[' chunks',' documents',' text'],[' to'],[' ground',' support',' improve'],[' the',' its'],[' answer',' response',' reply'],['.','!']]],
+['AI engineer kaise bane?',[['Pehle','Abhi'],[' Python',' coding',' basics'],[' seekho',' padho'],[',',' aur'],[' phir',' fir'],[' RAG',' LLMs',' agents'],[' project',' app',' demo'],[' banao',' likho'],['.','!']]],
+['Why is the sky blue?',[['Air','Gas'],[' scatters',' spreads'],[' blue',' violet'],[' light'],[' strongly',' most',' more'],['.','!']]]];
 const SYS='You are a helpful assistant.';
 const tok=t=>{const o=[];for(const x of t.match(/\s?[A-Za-z\u00C0-\u024F]+|\s?[\u0900-\u097F]+|\s?\d{1,3}|\s?[^\sA-Za-z\d]|\s+/g)||[]){const l=x.startsWith(' ')?' ':'',w=x.trim(),n=/[\u0900-\u097F]/.test(w)?2:4,m=/[\u0900-\u097F]/.test(w)?3:9;if(w.length>m){for(let i=0;i<w.length;i+=n)o.push((i?'':l)+w.slice(i,i+n))}else o.push(x)}return o};
 const id=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))%99991;return 100+h};
 let qi=0,hist=0,cache=1,T=.8,at=0,ch=[],timer=0,prev=[null,null,null],same='';
-const P=()=>[...tok(SYS),...tok(QS[qi][0])],HC=20,prompt=()=>P().length+(hist?1200:0),ttft=()=>120+Math.round(prompt()*.4);
+const P=()=>[...tok(SYS),...tok(QS[qi][0])],prompt=()=>P().length+(hist?1200:0),ttft=()=>120+Math.round(prompt()*.4);
 const lg=(q,s,i)=>[2.1,1.25,.55][i]+((id(QS[q][1][s][i])%7)/10-.3);
 const probs=s=>{const l=QS[qi][1][s].map((_,i)=>lg(qi,s,i));if(T===0){const m=l.indexOf(Math.max(...l));return l.map((_,i)=>i===m?1:0)}const e=l.map(x=>Math.exp(x/T)),z=e.reduce((a,b)=>a+b);return e.map(x=>x/z)};
 const pick=s=>{const p=probs(s);let r=Math.random();for(let i=0;i<p.length;i++){r-=p[i];if(r<=0)return i}return 0};
@@ -161,21 +125,20 @@ if(at===4)return['Prefill reads the whole prompt',`All ${prompt().toLocaleString
 if(at<END())return[`Decode: output token ${s+1}`,s===0?`The model gives every token in its vocabulary a score, called a logit. Temperature ${T.toFixed(1)} shapes the probabilities, then one token is sampled.`:cache?'Only the newest token is computed. It attends to all earlier tokens through their cached keys and values.':`The cache is off, so all ${(prompt()+s).toLocaleString()} tokens are computed again for this one token.`,bars(s)];
 return['An end token stops the loop',`${N()} tokens were generated and streamed one by one. ${same}`,`<p>Restart with the same question. Sampling can pick different tokens, so the answer can change, although the model’s weights did not.</p>`]}
 const work=()=>{if(at<4)return 0;const p=prompt(),n=Math.min(N(),Math.max(0,at-D0+1));if(at===4)return p;return cache?p+Math.max(0,n-1):Array.from({length:n},(_,i)=>p+i).reduce((a,b)=>a+b,0)};
-function draw(){const p=P().length,h=hist?HC:0,pc=p+h,cols=pc+N(),s=at>=END()?N():at-D0,u=tok(SYS).length;
+let sync=()=>{};
+function draw(){const s=at>=END()?N():at-D0,n=at<D0?0:Math.min(N(),at-D0+1),a=ch.slice(0,n).map((i,k)=>QS[qi][1][k][i]);
 $('ph').innerHTML=PH.map((x,i)=>`<span class="${i===phase()?'on':i<phase()?'was':''}">${x}</span>`).join('');
-$('kv').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;let o='';for(let l=0;l<8;l++)for(let c=0;c<cols;c++){let k='';const isH=c>=u&&c<u+h,b=c<pc?(isH?'h':'k'):'a',done=at>=4&&(c<pc||c-pc<s);if(at===4&&c<pc)k=cache?b+' now':'re';else if(done){if(cache)k=b+(at<END()&&s>0&&c===pc+s-1?' now':'');else if(at<END())k='re'}o+=`<i class="${k}" style="--d:${l}"></i>`}$('kv').innerHTML=o;
-const inC=cache&&at>=4?prompt()+Math.max(0,Math.min(s,N())):0;$('kn').textContent=cache?`${inC.toLocaleString()} tokens stored`:'off, nothing stored';
-const n=at<D0?0:Math.min(N(),at-D0+1),a=ch.slice(0,n).map((i,k)=>QS[qi][1][k][i]);$('ans').innerHTML=a.map((t,i)=>i===a.length-1&&at<END()?`${t.startsWith(' ')?' ':''}<span class="last">${esc(t.trim())}</span>`:esc(t)).join('');
-const v=view();$('pt').textContent=v[0];$('px').textContent=v[1];$('det').innerHTML=v[2];
-$('m1').textContent=prompt().toLocaleString();$('m2').innerHTML=at>=4?ttft()+'<small>ms</small>':'–';$('m3').textContent=n;$('m5').innerHTML=at>=D0?(cache?20:20+Math.round((prompt()+Math.min(s,N()))*.4))+'<small>ms</small>':'–';$('iv').textContent='“'+IV[at<D0?at:at<END()?(at===D0?5:cache?6:7):8]+'”';$('m4').textContent=work().toLocaleString();
+$('ans').innerHTML=a.map((t,i)=>i===a.length-1&&at<END()?`${t.startsWith(' ')?' ':''}<span class="last">${esc(t.trim())}</span>`:esc(t)).join('');
+const v=view();$('pt').textContent=v[0];$('px').textContent=v[1];$('det').innerHTML=v[2];$('iv').textContent='“'+IV[at<D0?at:at<END()?(at===D0?5:cache?6:7):8]+'”';
+$('m1').textContent=prompt().toLocaleString();$('m2').innerHTML=at>=4?ttft()+'<small>ms</small>':'–';$('m5').innerHTML=at>=D0?(cache?20:20+Math.round((prompt()+Math.min(s,N()))*.4))+'<small>ms</small>':'–';$('m3').textContent=n;$('m4').textContent=work().toLocaleString();
 $('tl').textContent=`Temperature ${T.toFixed(1)}`;$('hi').setAttribute('aria-pressed',!!hist);$('hi').textContent=hist?'Long chat history: on':'Long chat history: off';$('ca').setAttribute('aria-pressed',!cache);$('ca').textContent=cache?'KV cache: on':'KV cache: off';
-$('nx').disabled=at>=END();$('pl').textContent=timer?'Pause':at===0?'Press Enter':at>=END()?'Ask again':'Play'}
+$('nx').disabled=at>=END();$('pl').textContent=timer?'Pause':at===0?'Press Enter':at>=END()?'Ask again':'Play';sync()}
 const step=()=>{if(at>=END())return;at++;if(at>=D0&&at<END())ch[at-D0]=pick(at-D0);if(at===END()){const a=ch.join();same=prev[qi]===null?'':prev[qi]===a?'Same answer as last time.':'Different answer from last time.';prev[qi]=a}};
 const stop=()=>{clearTimeout(timer);timer=0},loop=()=>{step();if(at>=END()){stop();draw();return}timer=setTimeout(loop,at<4?2600:at===4?3200:at===D0?2400:850);draw()},reset=()=>{stop();at=0;ch=[];same='';draw()};
 $('pl').onclick=()=>{if(timer){stop();draw();return}if(at>=END()){at=0;ch=[];same=''}loop()};$('nx').onclick=()=>{stop();step();draw()};$('rs').onclick=reset;
-const QB=document.querySelectorAll('.qs'),stage=document.querySelector('.stage'),mark=()=>{QB.forEach(w=>[...w.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===qi)));$('hq').textContent=QS[qi][0]};QB.forEach(w=>{w.innerHTML=QS.map(q=>`<button aria-pressed="false">${q[0]}</button>`).join('');[...w.children].forEach((b,i)=>b.onclick=()=>{qi=i;mark();reset()})});mark();
-const enter=()=>{const k=$('big');k.classList.add('dn');setTimeout(()=>{k.classList.remove('dn');stage.scrollIntoView({behavior:still?'auto':'smooth'});reset();setTimeout(loop,still?0:700)},190)};$('big').onclick=enter;
-addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&e.target===document.body&&scrollY<innerHeight*.6){e.preventDefault();enter()}});
+$('qs').innerHTML=QS.map((q,i)=>`<button aria-pressed="${!i}">${q[0]}</button>`).join('');[...$('qs').children].forEach((b,i)=>b.onclick=()=>{qi=i;[...$('qs').children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));reset()});
+const near=()=>{if(innerWidth<960){const y=$('ph').getBoundingClientRect().top;if(y<0||y>innerHeight*.35)scrollBy({top:y-10,behavior:still?'auto':'smooth'})}};for(const k of['pl','nx'])$(k).addEventListener('click',near);
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&e.target===document.body){e.preventDefault();$('pl').click()}});
 $('t').oninput=()=>{T=$('t').value/10;$('tl').textContent=`Temperature ${T.toFixed(1)}`;if(at>=D0&&at<END())$('det').innerHTML=bars(at-D0)};$('hi').onclick=()=>{hist=hist?0:1;draw()};$('ca').onclick=()=>{cache=cache?0:1;draw()};
 const type=()=>{const a=tok($('tx').value);$('tc').textContent=a.length;$('tk').innerHTML=a.map(t=>`<span>${esc(t.replace(/ /g,'·'))}<small>${id(t)}</small></span>`).join('')};$('tx').oninput=type;type();
 $('wo').innerHTML=[['Inference','Running a trained model to get an output. The weights do not change.'],['Chat template','The format that joins system, user and assistant messages into one text.'],['BPE tokenizer','Byte-pair encoding. It splits text into common subword pieces.'],['Context window','The most tokens the model can handle at once, input and output together.'],['Self-attention','Each token uses queries, keys and values to pull information from earlier tokens.'],['KV cache','Stored keys and values of earlier tokens, so they are not computed again.'],['Logits','Raw scores for every token in the vocabulary, before softmax.'],['Top-p sampling','Pick only from the smallest set of tokens whose probabilities add up to p.'],['Autoregressive','Each new token depends on all the tokens before it.'],['TTFT and TPOT','Time to first token and time per output token. Together they describe latency.'],['Throughput','Total tokens per second across all users. It often trades off against latency.'],['P95 latency','95% of requests are faster than this. Averages hide the slow ones.']].map(w=>`<div><dt>${w[0]}</dt><dd>${w[1]}</dd></div>`).join('');
@@ -184,6 +147,35 @@ $('fx').innerHTML=[['Continuous batching','The GPU waits for the slowest answer 
 const CX=[1,2,4,8,16,32,64,128],calc=()=>{const c=CX[$('cx').value],u=+$('us').value,g=c*u/8,w=16,tot=g+w,o=tot>80;$('cl').textContent=`Context per user: ${c}K tokens`;$('ul').textContent=`Active users: ${u}`;$('gb').innerHTML=`${g>=10?Math.round(g):g.toFixed(1)} <span>GB of KV cache</span>`;$('gu').className='gpu'+(o?' over':'');$('gu').innerHTML=Array.from({length:80},(_,i)=>`<i class="${i<tot?'f':''}"></i>`).join('');$('gt').textContent=o?`With about 16 GB of weights, this does not fit on one 80 GB GPU. Requests must queue, or you shrink the cache.`:`Plus about 16 GB of weights: ${Math.round(tot)} of 80 GB on one GPU. Each square is 1 GB.`};$('cx').oninput=$('us').oninput=calc;calc();
 $('src').innerHTML='Sources: <a href="https://arxiv.org/abs/2309.06180">PagedAttention and vLLM paper</a>, <a href="https://arxiv.org/abs/2211.17192">speculative decoding paper</a>, <a href="https://arxiv.org/abs/2305.13245">grouped-query attention paper</a>. The next step is prompt caching, in <a href="https://sachinanm.github.io/ai-explained/rag-token-cost.html">Where the money goes in one RAG question</a>.';
 draw();
+// clay scene
+if(!window.THREE){$('cv').innerHTML='<p class="mut">The 3D view could not load here. The steps still work.</p>'}else{
+const col=h=>new THREE.Color(h).convertSRGBToLinear(),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(2,devicePixelRatio));$('cv').append(R.domElement);
+const mat=h=>new THREE.MeshStandardMaterial({color:col(h),roughness:.82}),rbox=(w,h,d,q,b)=>{q=Math.min(q,w/2-b-.01,h/2-b-.01);const x=w/2-b,y=h/2-b,c=new THREE.Shape();c.moveTo(-x+q,-y);c.lineTo(x-q,-y);c.quadraticCurveTo(x,-y,x,-y+q);c.lineTo(x,y-q);c.quadraticCurveTo(x,y,x-q,y);c.lineTo(-x+q,y);c.quadraticCurveTo(-x,y,-x,y-q);c.lineTo(-x,-y+q);c.quadraticCurveTo(-x,-y,-x+q,-y);const g=new THREE.ExtrudeGeometry(c,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:7});g.translate(0,0,-(d-2*b)/2);return g};
+const mesh=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o},GC={},geo=w=>GC[w=w.toFixed(1)]||(GC[w]=rbox(+w-.07,.93,.96,.24,.13));
+const label=(t,w,h)=>{const k=document.createElement('canvas');k.height=192;k.width=Math.round(192*w/h);const x=k.getContext('2d');x.fillStyle='#2b3a36';x.textAlign='center';x.textBaseline='middle';let z=112;x.font=`700 ${z}px Figtree, sans-serif`;const q=x.measureText(t).width;if(q>k.width*.92)z*=k.width*.92/q;x.font=`700 ${z}px Figtree, sans-serif`;x.fillText(t,k.width/2,100);const tx=new THREE.CanvasTexture(k);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}))};
+const scene=new THREE.Scene(),G=new THREE.Group();scene.add(G);scene.add(new THREE.HemisphereLight(0xffffff,col('#b9d2c4'),.8));const L=new THREE.DirectionalLight(0xffffff,.68);L.position.set(-6,13,9);L.castShadow=true;L.shadow.mapSize.set(2048,2048);const sc=L.shadow.camera;sc.left=sc.bottom=-14;sc.right=sc.top=14;L.shadow.radius=7;L.shadow.normalBias=.03;scene.add(L);const fl=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.ShadowMaterial({opacity:.14}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
+const cam=new THREE.PerspectiveCamera(30,1,.1,200);let W=14;
+const MP=['#a9c9b9','#aec5de','#f1c9b8','#ecd9a2'].map(mat),MA=['#7eab97','#86a6ca','#e3a58f','#dcc07a'].map(mat),MT=mat('#f8f3e6'),MU=mat('#f6e3b0'),MN=mat('#f3c0ab'),flash=[...MP,...MA,MT,MU,MN];
+let tw=[],clock=0,last=0,tray=null,trayW=0;const E={o:t=>1-(1-t)**3,h:t=>Math.sin(Math.PI*t),b:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375}},tween=(d,dl,f,e=E.o,z)=>tw.push({t:clock+dl,d:still?.001:d,f,e,z});
+const key=new THREE.Group();{const b=mesh(rbox(5.4,3,1.15,.6,.24),mat('#e09a7e')),l=label('Enter  ↵',4.6,1.4);l.position.z=.59;key.add(b,l);key.rotation.x=-.95;key.position.set(0,1.75,0);G.add(key)}let keyOn=1;
+const B=new Map(),wd=t=>Math.max(1,Math.round((.5+.135*t.length)*10)/10),Y=l=>.88+l*.95;
+const plan=()=>{const q=tok(QS[qi][0]).map(t=>t.trim()),c=[{k:'S',t:'system',w:1.9,m:MT}];if(hist)c.push({k:'H',t:'chat history',w:2.8,m:MT});if(at<3)c.push({k:'Qw',t:QS[qi][0],w:q.reduce((a,t)=>a+wd(t),0),m:MU});else q.forEach((t,i)=>c.push({k:'q'+i,t,w:wd(t),m:MU}));
+const n=at<D0?0:Math.min(N(),at-D0+1),fut=QS[qi][1].map((o,i)=>i<n?wd(o[ch[i]].trim()):Math.max(...o.map(t=>wd(t.trim()))));for(let i=0;i<n;i++)c.push({k:'a'+i,t:QS[qi][1][i][ch[i]].trim(),w:fut[i],m:MN,a:1});return{c,full:c.filter(x=>!x.a).reduce((a,x)=>a+x.w,0)+fut.reduce((a,b)=>a+b,0)}};
+let lastSt='';
+sync=()=>{const st=[qi,hist,cache,at].join();if(st===lastSt)return;const jump=lastSt.split(','),fwd=+jump[3]<at;lastSt=st;const{c,full}=plan();
+if(Math.abs(full-trayW)>.05){trayW=full;if(tray)G.remove(tray);tray=mesh(rbox(full+.8,2,.42,.45,.15),mat('#f4f6f1'));tray.rotation.x=-Math.PI/2;tray.position.y=.21;G.add(tray);W=full+1.4;size()}
+const want=new Map(),stored=at>=4;let x=-full/2;if(at>0)for(const o of c){const cx=x+o.w/2;x+=o.w;const newest=o.a&&o.k==='a'+(Math.min(N(),at-D0+1)-1)&&at<END();for(let l=0;l<(stored&&!newest?5:1);l++)want.set(o.k+l+o.t,{o,l,cx})}
+for(const[k,b]of B)if(!want.has(k)){B.delete(k);const g=b.g;tween(.22,0,t=>g.scale.setScalar(Math.max(.01,1-t)),E.o,()=>G.remove(g))}
+for(const[k,v]of want){const old=B.get(k);if(old){const g=old.g,x0=g.position.x;if(Math.abs(x0-v.cx)>.01)tween(.45,0,t=>g.position.x=x0+(v.cx-x0)*t);old.cx=v.cx;continue}
+const g=new THREE.Group();g.add(mesh(geo(v.o.w),v.l?(v.o.a?MA:MP)[v.l-1]:v.o.m));if(!v.l){const t=label(v.o.t,v.o.w-.16,.6);t.position.z=.49;g.add(t)}g.position.set(v.cx,Y(v.l)+8,0);g.rotation.y=(Math.random()-.5)*.07;g.visible=false;G.add(g);B.set(k,{g});const y=Y(v.l);tween(.6,v.l*(v.o.a?.07:.26)+Math.random()*.04,t=>{g.visible=true;g.position.y=y+8*(1-t)},E.b)}
+const off=!cache&&at>=4;for(const m of[...MP,...MA]){m.transparent=off;m.opacity=off?.5:1;m.needsUpdate=true}
+if(off&&at>=D0&&at<END()){for(const b of B.values()){const g=b.g,y=g.position.y;if(g.visible)tween(.55,0,t=>g.position.y=y+.75*t,E.h)}}
+if(at===4&&cache)for(const m of MP)tween(1.6,.1,t=>m.emissive=col('#f2c46a').multiplyScalar(.35*t),E.h);
+const on=at===0;if(on!==!!keyOn){keyOn=on?1:0;if(on){key.visible=true;tween(.45,.15,t=>key.scale.setScalar(Math.max(.01,t)))}else{tween(.14,0,t=>key.position.y=1.75-.5*t);tween(.3,.16,t=>key.scale.setScalar(Math.max(.01,1-t)),E.o,()=>{key.visible=false;key.position.y=1.75})}}};
+const size=()=>{const w=$('cv').clientWidth,h=$('cv').clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;const hf=Math.tan(cam.fov*Math.PI/360),d=Math.max(W/2/(hf*cam.aspect)*1.04,3.9/hf);cam.position.set(-.3*d,2.2+.36*d,.88*d);cam.lookAt(0,2.25,0);cam.updateProjectionMatrix()};
+let ptr=[0,0],vis=true;addEventListener('pointermove',e=>ptr=[e.clientX/innerWidth-.5,e.clientY/innerHeight-.5]);R.domElement.onclick=()=>at===0||at>=END()?$('pl').click():$('nx').click();
+const fr=t=>{const d=Math.min(.05,(t-last)/1000||0);last=t;clock+=d;for(const w of tw.slice()){const k=(clock-w.t)/w.d;if(k<0)continue;w.f(w.e(Math.min(1,k)));if(k>=1){tw.splice(tw.indexOf(w),1);w.z&&w.z()}}if(!still){G.rotation.y+=(ptr[0]*.24+Math.sin(t/2800)*.03-G.rotation.y)*.05;if(at===0&&!tw.length)key.position.y=1.75+Math.sin(t/700)*.07}if(vis&&!document.hidden)R.render(scene,cam);requestAnimationFrame(fr)};
+const boot=()=>{lastSt='';sync();size();requestAnimationFrame(fr);const ro=new ResizeObserver(size);ro.observe($('cv'));const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe($('cv'))};Promise.race([document.fonts.load('700 40px Figtree'),new Promise(q=>setTimeout(q,1500))]).then(boot,boot)}
 }</script>
 </body>
 </html>
