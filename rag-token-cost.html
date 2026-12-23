@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Play with six ways to cut LLM token cost in a RAG app, then practise the interview questions.">
+<title>Where the money goes in one RAG question</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9f0f0);--mut:light-dark(#4d5a5e,#a3b5b7);--rule:light-dark(#d3dadb,#2b3a3d);--teal:light-dark(#0b5d63,#5fc3c8);--on:light-dark(#fff,#08191b);--soft:light-dark(#e3f0f0,#15292c);--hot:light-dark(#c2371f,#ff8a70);--hots:light-dark(#fbe6e1,#3a1c17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1160px;margin:auto}
+.top{background:#0b5d63;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:18em}h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:17px;margin:0 0 6px}
+p{margin:10px 0;max-width:66ch}.mut{color:var(--mut)}.sm{font-size:14px}
+.g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.g{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}.hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+section.band+section.band{border-top:1px solid var(--rule)}
+button{font:600 15px/1.3 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--teal);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer;text-align:left}
+button[aria-pressed=true]{background:var(--teal);color:var(--on)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0}
+label{font-weight:600}
+/* hero */
+.top .big{font-size:clamp(46px,8vw,84px)}.top .mut,.top .sm{color:#cfe6e6}
+.bars>div{display:grid;grid-template-columns:8.6em minmax(0,1fr) 4em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bars i{display:block;height:24px;background:#8fd6d6;border-radius:2px;transition:width .6s}
+.bars i.o{background:#ffb09e}.bars b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sw{display:grid;gap:8px}
+.top button{background:transparent;color:#fff;border-color:#8fd6d6;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.top button[aria-pressed=true]{background:#fff;color:#0b4a4f;border-color:#fff}
+.top button span:last-child{font-weight:500;font-size:14px}
+.top button.play{background:#ffb09e;border-color:#ffb09e;color:#33100a;justify-content:center}
+.top :focus-visible{outline-color:#fff}
+/* demos */
+.rank{position:relative;height:400px}.rank div{position:absolute;left:0;right:0;height:72px;display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:10px;align-items:center;padding:6px 14px;border-radius:6px;background:var(--soft);font-size:14px;line-height:1.35;transition:top .7s,opacity .4s}.rank div.cut{opacity:.55;background:none;border:1.5px dashed var(--rule)}.rank div.yes{border:3px solid var(--teal)}.rank b{text-align:right;font-variant-numeric:tabular-nums}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cells div{border-radius:5px;padding:10px 4px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;animation:in .3s both}
+.hit{background:var(--teal);color:var(--on)}.miss{background:var(--hots);color:var(--hot)}
+.cells small{display:block;font-size:13px;font-weight:500}
+@keyframes in{from{opacity:.15;transform:translateY(8px)}}
+.out{border-top:2px solid var(--teal);margin-top:16px;padding-top:12px;min-height:5.6em}.out .big{font-size:30px}
+.out.bad{border-color:var(--hot)}.out.bad .big{color:var(--hot)}
+.ch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ch div{height:48px;border-radius:5px;border:1.5px solid var(--rule);display:grid;place-items:center;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;transition:background .25s}
+.ch .on{background:var(--soft);border-color:var(--teal);color:var(--ink)}.ch .need{font-weight:700;border-color:var(--teal);border-width:3px}.ch .need.on{background:var(--teal);color:var(--on)}.ch .lost{border-color:var(--hot);color:var(--hot);border-style:dashed}
+svg{display:block;width:100%;max-width:560px;margin:auto}svg text{font:600 14px Inter,sans-serif;fill:var(--ink)}
+.ans{background:var(--soft);border-radius:6px;padding:14px 16px;font-size:15px;min-height:9em;white-space:pre-line}
+.two{display:flex;height:34px;border-radius:4px;overflow:hidden;background:var(--soft);margin-top:12px}.two i{transition:width .5s;background:var(--teal)}.two i+i{background:var(--hot)}
+.li{display:grid;gap:0}.li>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.tag{font-weight:600;font-size:14px;color:var(--teal);text-align:right}.tag.x{color:var(--hot)}
+.dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--teal);color:var(--on);font-size:13px;font-weight:700;margin-right:8px}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:20px;counter-reset:s}
+.path div{background:var(--soft);border-radius:6px;padding:14px;font-size:14px;border:2px solid transparent}.path div.now{border-color:var(--teal)}.path div.off{opacity:.4}.path b{display:block;font-size:16px}
+.g2{display:grid;gap:36px;margin-top:40px}@media(min-width:760px){.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}}
+.loop{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.loop i{width:20px;height:20px;border-radius:50%;background:var(--teal)}.loop i.w{background:var(--hot)}
+details{border-bottom:1px solid var(--rule)}summary{cursor:pointer;font-weight:600;font-size:17px;padding:16px 0;min-height:44px}details p{margin:0 0 16px;max-width:72ch}
+.say{background:var(--soft);padding-block:clamp(32px,4.5vw,64px)}
+.beats{display:grid;gap:20px;margin-top:24px}@media(min-width:760px){.beats{grid-template-columns:repeat(4,minmax(0,1fr))}}.beats b{font:400 24px "Libre Caslon Text",Georgia,serif;color:var(--teal);display:block}
+a{color:var(--teal)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.nav{color:#cfe6e6;font-size:14px;display:inline-block;padding:10px 0}</style>
+</head>
+<body>
+
+<header class="band top"><div class="in"><a class="nav" href="index.html">← AI Explained</a>
+<h1>Where the money goes in one RAG question</h1>
+<p>Each bar is a part of one call to the model. Switch the six techniques on and watch the bars shrink.</p>
+<div class="g hero" style="margin-top:22px">
+<div><div class="big" id="cost"></div><p class="sm" id="costn" style="margin:6px 0 14px"></p><div class="bars" id="bars"></div>
+<p class="sm">Blue bars are input. Coral bars are output, which costs 8 times more per token on GPT-5.</p></div>
+<div class="sw"><button class="play" id="play">Play all six, one by one</button><div class="sw" id="sw"></div></div>
+</div>
+<p class="sm">The token counts and shares are sample figures, not real usage data. Prices are per million tokens: GPT-5 at $1.25 input, $0.125 cached and $10 output; GPT-5 mini at $0.25, $0.025 and $2.</p>
+</div></header>
+
+<section class="band"><div class="in g"><div>
+<h2>Prompt caching</h2>
+<p>The provider compares your prompt with a recent one, starting at the first token. Everything that matches is billed at a tenth of the price. At the first difference, matching stops.</p>
+<p>So a RAG app should send its rules and tools first, and the chunks and question last.</p>
+<p class="mut sm">On OpenAI this needs a prompt of roughly 1,024 tokens or more. To see if it works, log <code>cached_tokens</code> from the usage data.</p>
+</div><div><div class="row" id="cb"></div><div class="cells" id="cc"></div><div class="out" id="co" aria-live="polite"></div></div></div></section>
+
+<section class="band"><div class="in g"><div>
+<h2>Context trimming</h2>
+<p>Someone asks the RAG app: “How long must we keep batch records?” Qdrant returns 20 chunks, and the reranker scores each one. Only three of them, with thick borders, hold the answer.</p>
+<p>Drag the slider to choose how many go to GPT-5.</p>
+<p class="mut sm">Do the same elsewhere: summarise old chat turns, and give each feature only the tools it needs. Keep that tool list the same on every call, because changing it breaks the prompt cache.</p>
+</div><div><label for="k" id="kl"></label><input type="range" id="k" min="1" max="20" value="20"><div class="ch" id="kc"></div><div class="out" id="ko" aria-live="polite"></div></div></div></section>
+
+<section class="band" id="rerank"><div class="in g"><div>
+<h2>What is better than cosine similarity?</h2>
+<p>Re-ranking, but as a second step, not a replacement.</p>
+<p>Cosine similarity compares two embeddings that were made separately. It is fast, and it finds text on the same topic. A reranker reads the question and the chunk together, so it can tell whether the chunk answers the question.</p>
+<p>Reading every pair is slow. So cosine picks 20 from thousands, then the reranker orders those 20.</p>
+<p class="mut sm">For exact codes such as an SOP number, add keyword search too. That mix is called hybrid search.</p>
+</div><div><p style="margin-top:0"><b>“Can we release a batch while its deviation is still open?”</b></p><div class="row" id="xb"></div><div class="rank" id="xl"></div><div class="out" id="xo" aria-live="polite"></div><p class="mut sm">Sample chunks and scores.</p></div></div></section>
+
+<section class="band"><div class="in g"><div>
+<h2>Model routing</h2>
+<p>Not every question needs the big model. A router reads the question and picks the cheapest model that can handle it.</p>
+<p>If the small model is unsure or fails a check, the question moves up to the big one. Tap a question to send it.</p>
+</div><div><div class="row" id="rb"></div><svg viewBox="0 0 360 230" role="img" aria-label="Question goes to router, then to the small or big model">
+<path id="ps" d="M180 78 C180 130 85 110 85 160" fill="none" stroke="var(--rule)" stroke-width="4"/><path id="pb" d="M180 78 C180 130 275 110 275 160" fill="none" stroke="var(--rule)" stroke-width="4"/><path id="pe" d="M156 192 H204" fill="none" stroke="var(--rule)" stroke-width="4" stroke-dasharray="6 5"/>
+<rect x="125" y="28" width="110" height="50" rx="25" fill="var(--teal)"/><text x="180" y="58" text-anchor="middle" style="fill:var(--on)">Router</text>
+<rect id="bs" x="14" y="160" width="142" height="62" rx="6" fill="var(--soft)" stroke-width="3"/><text x="85" y="187" text-anchor="middle">GPT-5 mini</text><text x="85" y="207" text-anchor="middle" style="font-weight:500">1/5 the price</text>
+<rect id="bb" x="204" y="160" width="142" height="62" rx="6" fill="var(--soft)" stroke-width="3"/><text x="275" y="187" text-anchor="middle">GPT-5</text><text x="275" y="207" text-anchor="middle" style="font-weight:500">Full price</text>
+<circle id="rd" r="9" fill="var(--hot)" cx="180" cy="14"/></svg><div class="out" id="ro" aria-live="polite"></div></div></div></section>
+
+<section class="band"><div class="in g"><div>
+<h2>Output control</h2>
+<p>Output is the expensive side. It has two parts: the hidden reasoning and the answer you see. Both are billed at the output rate.</p>
+<p>Ask for a short, fixed format, and lower the reasoning effort on easy questions.</p>
+<p class="mut sm">A hard token limit alone is risky. It also counts reasoning, so it can cut the answer off midway.</p>
+</div><div><div class="row" id="fb"></div><div class="ans" id="fa"></div><label for="ef" id="el" style="display:block;margin-top:16px"></label><input type="range" id="ef" min="0" max="2" value="2"><div class="two" id="fw"><i></i><i></i></div><div class="out" id="fo" aria-live="polite"></div></div></div></section>
+
+<section class="band"><div class="in g"><div>
+<h2>Semantic caching</h2>
+<p>The RAG app has already answered “How long must we keep batch records?” If a new question means the same, it can return the saved answer and make no model call.</p>
+<p>The circle is your similarity threshold. Make it too loose and question B gets caught: it sounds the same, but the answer for Indonesia may differ.</p>
+<div class="row"><button id="doc">Update the source SOP</button></div>
+<p class="mut sm">In regulatory work, also match on country and document version, and clear saved answers when their source changes.</p>
+</div><div><label for="th" id="tl"></label><input type="range" id="th" min="80" max="99" value="86"><svg viewBox="0 0 360 260" role="img" aria-label="Map of question meanings around the saved question"><circle id="tc" cx="180" cy="130" fill="var(--soft)" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="7 5"/><g id="tp"></g></svg><div class="li" id="tq"></div><div class="out" id="to" aria-live="polite"></div></div></div></section>
+
+<section class="band"><div class="in g"><div>
+<h2>Batch API</h2>
+<p>If nobody is waiting on screen, send the job as a batch. OpenAI charges half price and finishes within 24 hours.</p>
+<p>Which of these RAG jobs can wait? Tap to move each one.</p>
+</div><div><div class="li" id="jl"></div><div class="out" id="jo" aria-live="polite"></div></div></div></section>
+
+<section class="band"><div class="in">
+<h2>Putting it into production</h2>
+<p>An LLM gateway is one door that every RAG call goes through, so these rules live in one place. Follow a question through it.</p>
+<div class="row" id="gb"></div><div class="path" id="gp"></div>
+<div class="g2"><div><h3>Stop agent loops</h3><p>An agent that keeps failing will keep calling tools, and each step resends the growing history. Set a maximum number of steps.</p><label for="lp" id="ll"></label><input type="range" id="lp" min="4" max="40" value="40"><div class="loop" id="li"></div><p id="lo"></p></div>
+<div><h3>Cut cost, not quality</h3><p>Run a fixed set of test questions after every change. Ship only if the score stays above your limit, here 90%.</p><div class="row" id="eb"></div><div class="out" id="eo" aria-live="polite"></div><p class="mut sm">Sample scores.</p></div></div>
+</div></section>
+
+<section class="say band"><div class="in">
+<h2>“Your RAG app’s LLM bill doubled. What do you do?”</h2>
+<div class="beats"><div><b>Measure</b>I’d change nothing yet. I’d split the bill into input, cached input and output, by feature, and find what changed.</div><div><b>Fix the biggest part</b>If it’s input, I’d rerank 20 chunks down to 4 or 5 and check the cache hit rate. If it’s output, I’d shorten answers and lower reasoning effort.</div><div><b>Avoid calls</b>Repeat questions go to a semantic cache with a strict threshold. Simple lookups go to a small model, and offline jobs go to batch.</div><div><b>Protect quality</b>After each change I’d run evals on a fixed question set, then add budget alerts so the next jump shows up in a day.</div></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Practise these out loud</h2><p class="mut">Answer first, then open.</p>
+<div id="qa"></div>
+<p class="sm mut" style="margin-top:28px">Based on the Instagram reel “Token cost decoded” by saurabhnative, with RAG examples added. The re-ranking question comes from a reel by droidcity_. Prices and rules: <a href="https://techcrunch.com/2025/08/08/openai-priced-gpt-5-so-low-it-may-spark-a-price-war">GPT-5 launch prices</a>, <a href="https://developers.openai.com/api/docs/models/gpt-5-mini">GPT-5 mini</a>, <a href="https://developers.openai.com/api/docs/guides/prompt-caching">prompt caching</a>, <a href="https://developers.openai.com/api/docs/guides/batch">Batch API</a>. Newer models have different prices, and some also charge for writing to the cache.</p></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),P={i:1.25,c:.125,o:10},c=x=>(x*100).toFixed(2)+'¢';
+const press=(el,n)=>[...el.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+const group=(id,names,fn,start=0)=>{const e=$(id);e.innerHTML=names.map(n=>`<button aria-pressed="false">${n}</button>`).join('');[...e.children].forEach((b,i)=>b.onclick=()=>{press(e,i);fn(i)});press(e,start);fn(start)};
+// hero
+const T=['Prompt caching','Context trimming','Model routing','Output control','Semantic caching','Batch API'],N=['Fixed part at 1/10 price, 90% of calls','20 chunks to 4','60% go to the small model','Short answer, low effort','20% served from saved answers','15% of work at half price'],on=[0,0,0,0,0,0];
+function calc(s){const cf=s[0]?.1*1+.9*.1:1,f=(s[2]?.4+.6*.2:1)*(s[4]?.8:1)*(s[5]?.85+.15*.5:1),t=s[1],o=s[3];
+return [['Rules',1500*cf*P.i],['Tools',(t?450:1800)*cf*P.i],['Old chat',(t?500:3000)*P.i],['Chunks',(t?2000:10000)*P.i],['Question',50*P.i],['Reasoning',(o?500:1500)*P.o,1],['Answer',(o?300:900)*P.o,1]].map(r=>[r[0],r[1]*f/1e6,r[2]])}
+const base=calc([0,0,0,0,0,0]),sum=a=>a.reduce((x,r)=>x+r[1],0),mx=Math.max(...base.map(r=>r[1]));
+$('bars').innerHTML=base.map(r=>`<div><span>${r[0]}</span><span><i class="${r[2]?'o':''}"></i></span><b></b></div>`).join('');
+$('sw').innerHTML=T.map((t,i)=>`<button aria-pressed="false"><span>${t}</span><span>${N[i]}</span></button>`).join('');
+function hero(){const a=calc(on),s=sum(a),b=sum(base);[...$('bars').children].forEach((d,i)=>{d.querySelector('i').style.width=Math.max(.6,a[i][1]/mx*100)+'%';d.querySelector('b').textContent=c(a[i][1])});
+$('cost').textContent=c(s);$('costn').textContent=`average per question, or $${Math.round(s*1e4)} for 10,000 questions`+(s<b?`. That is ${Math.round((1-s/b)*100)}% less.`:', with nothing switched on');[...$('sw').children].forEach((x,i)=>x.setAttribute('aria-pressed',!!on[i]))}
+let tm;[...$('sw').children].forEach((b,i)=>b.onclick=()=>{clearInterval(tm);on[i]=on[i]?0:1;hero()});
+$('play').onclick=()=>{clearInterval(tm);on.fill(0);hero();let i=0;tm=setInterval(()=>{on[i++]=1;hero();if(i>5)clearInterval(tm)},1300)};hero();
+// caching
+const R=['Rules',1500],To=['Tools',1800],H=['Old chat',3000],C=['Chunks',10000],Q=['Question',50];
+group('cb',['Fixed part first','Timestamp on top','Question first'],n=>{const o=[[R,To,H,C,Q],[['7:52 pm',10],R,To,H,C,Q],[Q,R,To,H,C]][n];
+$('cc').style.gridTemplateColumns=`repeat(${innerWidth<600?3:o.length},minmax(0,1fr))`;
+$('cc').innerHTML=o.map((x,i)=>{const h=n===0&&i<2;return`<div class="${h?'hit':'miss'}" style="animation-delay:${i*.18}s">${x[0]}<small>${x[1].toLocaleString()}</small><small>${h?'1/10 price':'full price'}</small></div>`}).join('');
+const t=o.reduce((a,x)=>a+x[1],0),h=n?0:3300;$('co').className='out'+(n?' bad':'');
+$('co').innerHTML=`<div class="big">${n?'Cache miss':'Cache hit'}</div><p>${['Rules and tools match the last call, so 3,300 tokens are read from the cache.','The time changes every call, so matching stops at the first block. Rules and tools are paid in full again.','Every user asks something different, so nothing after the question can match.'][n]} Input cost: ${c(((t-h)*P.i+h*P.c)/1e6)}.</p>`});
+// trimming
+const S=[.97,.94,.91,.88,.74,.71,.69,.66,.62,.6,.57,.55,.52,.49,.47,.44,.41,.38,.35,.31],pos=[13,1,8,18,5,0,10,15,3,7,12,19,2,6,16,9,14,4,11,17],need=[0,1,3];
+function trim(){const k=+$('k').value,lost=need.filter(n=>n>=k).length;$('kl').textContent=`Send the top ${k} of 20 chunks`;
+$('kc').innerHTML=pos.map(r=>{const u=r<k,n=need.includes(r);return`<div class="${u?'on ':''}${n?'need ':''}${n&&!u?'lost':''}">${S[r].toFixed(2)}</div>`}).join('');
+$('ko').className='out'+(lost?' bad':'');$('ko').innerHTML=`<div class="big">${(k*500).toLocaleString()} tokens, ${c(k*500*P.i/1e6)}</div><p>${lost?`Too far. ${lost} of the 3 chunks with the answer ${lost>1?'are':'is'} missing, so the RAG app may answer wrongly.`:k>6?`All 3 needed chunks are in, along with ${k-3} that add cost and noise.`:'All 3 needed chunks are still in, with very little waste.'}</p>`}
+$('k').oninput=trim;trim();
+// rerank
+const X=[['Batch release: steps to release a batch and record it',.86,.31],['Deviations: how to open a deviation for a batch',.84,.22],['Batch numbering and release labels',.81,.08],['Quality sign-off: all investigations must be closed before certification',.77,.96],['Exceptions: who may approve release under quarantine',.74,.88]];
+$('xl').innerHTML=X.map(x=>`<div class="${x[2]>.8?'yes':''}"><span>${x[0]}</span><b></b></div>`).join('');
+group('xb',['Cosine similarity only','Then re-rank'],n=>{const o=X.map((_,i)=>i).sort((a,b)=>X[b][n+1]-X[a][n+1]);o.forEach((i,p)=>{const d=$('xl').children[i];d.style.top=p*80+'px';d.classList.toggle('cut',p>1);d.lastChild.textContent=X[i][n+1].toFixed(2)});
+$('xo').className='out'+(n?'':' bad');$('xo').innerHTML=n?'<div class="big">Both answers reach the model</div><p>The reranker sees that “investigations must be closed” answers the question, even with few shared words.</p>':'<div class="big">Right topic, wrong chunks</div><p>If you send the top 2, both are about batches, but neither answers the question. The two that do, with thick borders, are left out.</p>'});
+// routing
+const rq=[['What does CAPA stand for?',0,'A plain lookup. The small model answers it at a fifth of the price.'],['List the document IDs in this chunk',0,'Extraction from given text. The small model is enough.'],['Compare the change-control rules in these two SOPs',1,'It has to reason across two documents, so it goes straight to GPT-5.'],['Is this deviation reportable?',2,'The small model tries, but its answer has no supporting chunk. It is escalated, so you pay for both calls. Too many of these and routing stops saving money.']];
+let raf;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+group('rb',rq.map(q=>q[0]),n=>{const m=rq[n][1];for(const[a,v]of[['ps',m!==1],['pb',m===1],['pe',m===2]])$(a).setAttribute('stroke',v?'var(--teal)':'var(--rule)');
+$('bs').setAttribute('stroke',m===0?'var(--teal)':'none');$('bb').setAttribute('stroke',m?'var(--teal)':'none');
+$('ro').innerHTML=`<div class="big">${['Small model','Big model','Small, then big'][m]}</div><p>${rq[n][2]}</p>`;
+cancelAnimationFrame(raf);const seg=m===0?['ps']:m===1?['pb']:['ps','pe'],t0=performance.now(),d=$('rd');
+const put=t=>{const i=Math.min(seg.length-1,Math.floor(t)),p=$(seg[i]),q=p.getPointAtLength(p.getTotalLength()*Math.min(1,t-i));d.setAttribute('cx',q.x);d.setAttribute('cy',q.y)};
+const go=now=>{const t=Math.min(seg.length,Math.max(0,now-t0)/900);put(t);if(t<seg.length)raf=requestAnimationFrame(go)};still?put(seg.length):raf=requestAnimationFrame(go)});
+// output
+let fm=0;const fx=[[900,'Thank you for your question. Batch records are an important part of the quality system, and there are several aspects to consider. First, it helps to understand what a batch record is…\n\n(and eight more paragraphs)'],[300,'Keep batch records for the period in section 4.2 of the SOP.\n\nSource: sample SOP, chunk 12.'],[80,'{\n  "answer": "See section 4.2",\n  "source": "sample SOP",\n  "chunk": 12\n}']],ew=['low','medium','high'],et=[500,1000,1500];
+function out(){const e=+$('ef').value,r=et[e],a=fx[fm][0];$('fa').textContent=fx[fm][1];$('el').textContent=`Reasoning effort: ${ew[e]}`;const w=$('fw').children;w[0].style.width=r/24+'%';w[1].style.width=a/24+'%';
+$('fo').innerHTML=`<div class="big">${c((r+a)*P.o/1e6)} of output</div><p>Teal is ${r.toLocaleString()} reasoning tokens. Red is ${a} answer tokens. ${e===2&&fm?'The answer is short now, but reasoning is still most of the bill.':''}</p>`}
+$('ef').oninput=out;group('fb',['Long essay','Short with citation','JSON'],n=>{fm=n;out()});
+// semantic
+const sq=[['A','How long do we retain batch records?',.96,-.9,1],['B','How long do we keep batch records in Indonesia?',.90,3.7,0],['C','Who wrote the batch record SOP?',.79,2.75,0]];let stale=0;
+function sem(){const t=$('th').value/100;$('tl').textContent=`Similarity threshold: ${t.toFixed(2)}`;$('tc').setAttribute('r',(1-t)*600);
+$('tp').innerHTML=`<circle cx="180" cy="130" r="7" fill="var(--ink)"/><text x="180" y="${(1-t)*600>30?158:18}" text-anchor="middle">Saved question</text>`+sq.map(q=>{const d=(1-q[2])*600,x=180+d*Math.cos(q[3]),y=130+d*Math.sin(q[3]),h=q[2]>=t;return`<circle cx="${x}" cy="${y}" r="12" fill="${h?(q[4]?'var(--teal)':'var(--hot)'):'var(--mut)'}"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:var(--bg)">${q[0]}</text>`}).join('');
+$('tq').innerHTML=sq.map(q=>{const h=q[2]>=t&&!stale;return`<div><span><span class="dot">${q[0]}</span>${q[1]}</span><span class="tag ${h&&!q[4]?'x':''}">${q[2].toFixed(2)}<br>${h?(q[4]?'Saved answer':'Wrong answer'):'Ask the model'}</span></div>`}).join('');
+const bad=sq.some(q=>q[2]>=t&&!q[4]),hit=.96>=t;$('to').className='out'+(bad&&!stale?' bad':'');
+$('to').innerHTML=stale?'<div class="big">Cache cleared</div><p>The SOP changed, so the saved answer is gone. The next question goes to the model and saves a fresh answer.</p>':`<div class="big">${bad?'Too loose':hit?'About right':'Too strict'}</div><p>${bad?'B gets the general answer to a country-specific question. Raise the threshold.':hit?'A is answered for free, and B and C still go to the model.':'Even A misses, so the cache saves nothing.'}</p>`;$('doc').textContent=stale?'Save a fresh answer':'Update the source SOP'}
+$('th').oninput=sem;$('doc').onclick=()=>{stale=!stale;sem()};sem();
+// batch
+const J=[['A colleague asks a question in the app',0],['Nightly test of 200 questions',1],['Tag and summarise 1,000 new documents',1],['Weekly usage report',1],['Follow-up question in a live chat',0]],js=[0,0,0,0,0];
+function jobs(){$('jl').innerHTML=J.map((j,i)=>`<div><span>${j[0]}</span><button aria-pressed="${!!js[i]}" data-i="${i}">${js[i]?'Batch':'Live'}</button></div>`).join('');const w=J.findIndex((j,i)=>js[i]&&!j[1]),g=J.filter((j,i)=>js[i]&&j[1]).length;$('jo').className='out'+(w>=0?' bad':'');$('jo').innerHTML=w>=0?'<div class="big">Someone is waiting</div><p>A batch can take up to 24 hours. Anything a person is watching must stay live.</p>':`<div class="big">${g} of 3 at half price</div><p>${g===3?'Everything that can wait is now in the batch.':'Some jobs here have nobody waiting for them.'}</p>`}
+$('jl').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.i;js[i]=js[i]?0:1;jobs();$('jl').querySelector(`[data-i="${i}"]`).focus()}};jobs();
+// gateway
+const G=[['Sign-in','Who is asking?'],['Rate limit','Within their quota?'],['Semantic cache','Answered before?'],['Router','Small or big?'],['Model','With a backup if it fails'],['Log and alert','Tokens, cost, cache hits']];
+group('gb',['New question','Repeat question','User over quota'],n=>{const u=[[0,1,2,3,4,5],[0,1,2,5],[0,1,5]][n];$('gp').innerHTML=G.map((g,i)=>`<div class="${u.includes(i)?'now':'off'}"><b>${g[0]}</b>${n===1&&i===2?'Yes, return it':n===2&&i===1?'No, stop here':g[1]}</div>`).join('')});
+// loop: step n resends history: 2000 + 800n input
+function loop(){const n=+$('lp').value;let t=0;for(let i=0;i<n;i++)t+=2000+800*i;$('ll').textContent=`Stop after ${n} steps`;$('li').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i>7?'w':''}"></i>`).join('');$('lo').textContent=`${t.toLocaleString()} input tokens, about ${c(t*P.i/1e6)} for one stuck question.`+(n>8?' Red steps are past a limit of 8.':'')}
+$('lp').oninput=loop;loop();
+group('eb',['20 chunks to 4','20 chunks to 1','Everything to mini'],n=>{const s=[93,78,84][n],ok=s>=90;$('eo').className='out'+(ok?'':' bad');$('eo').innerHTML=`<div class="big">${s}% correct: ${ok?'ship it':'roll back'}</div><p>${['Was 94% before. The cost fell and answers held up.','The chunk with the answer is often missing.','Comparison questions fail. Route only the easy ones.'][n]}</p>`});
+$('qa').innerHTML=[['What is better than cosine similarity?','Nothing replaces it for the first search, because it is fast. But it measures whether two texts are about similar things, not whether one answers the other. So I would use two stages: cosine similarity, ideally with keyword search, to get about 20 candidates, then a cross-encoder reranker to pick the best 4 or 5. It adds some delay, so I would check on a test set that the right chunk reaches the top more often.'],['Your prompt cache hit rate is 0%. Why?','Something near the start of the prompt changes on each call: a timestamp, a user name, a request ID or the order of the tools. Move it to the end. Also check that the prompt is long enough to be cached, and that calls come often enough that the entry has not expired.'],['What is the difference between prompt caching and semantic caching?','Prompt caching needs an exact match on the start of the prompt. The model still runs and writes a new answer, with cheaper input. Semantic caching matches on meaning and skips the model, so it saves more but can return a wrong or outdated answer.'],['Why not just send all 20 chunks to be safe?','You pay for them on every call, and weak chunks can distract the model. I would rerank, then test different values of K on a fixed question set and choose the smallest one where accuracy holds.'],['How do you choose the semantic cache threshold?','I would take real question pairs, label them as same answer or different answer, and pick the threshold that gives almost no false matches. In regulatory work a wrong answer costs more than a missed saving, so I would keep it strict and filter by country and document version.'],['When does model routing cost more?','When the small model fails often. Every escalation pays for two calls and adds delay. I would track the escalation rate and send those question types straight to the big model.'],['Which one would you do first in your RAG app?','I would measure first. If retrieved chunks are the largest part of the bill, I would tune reranking, since our app already has it. Then I would fix the prompt order for caching, because that is a small change with no effect on quality.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+}</script>
+</body>
+</html>
