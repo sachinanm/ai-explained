@@ -26,6 +26,15 @@ button:hover{transform:translateY(-1px)}button:active{transform:translateY(3px)}
 .g{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}@media(min-width:960px){.g{grid-template-columns:minmax(0,15fr) minmax(0,9fr);gap:34px;align-items:center}.g.e{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}}
 .cv{position:relative;height:clamp(230px,56vw,460px)}@media(min-width:960px){.cv{height:min(48vh,420px);margin-left:-3vw}}.go{margin-top:6px}@media(max-width:480px){.go button{padding-inline:14px}.go .ent{padding-inline:18px}}.cv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:pointer;touch-action:pan-y;display:block}
 .notes{display:grid;gap:14px;margin:22px 0 8px}@media(min-width:760px){.notes{grid-template-columns:repeat(3,minmax(0,1fr))}}.notes>div{border-radius:24px;padding:18px 20px;box-shadow:var(--clay);background:var(--sky)}.notes>div:nth-child(2){background:var(--but)}.notes>div:nth-child(3){background:var(--sage)}.notes p{margin:8px 0 0;font-size:16px;line-height:1.45}.notes ol{margin:8px 0 0;padding-left:1.25em;font-size:16px;line-height:1.6}.notes li::marker{font-weight:700}.notes dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:16px;line-height:1.45}.notes dt{font-weight:700}.notes dd{margin:0}
+.kvd{margin-top:24px}@media(min-width:900px){.kvd{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 44px;align-items:start}.rt{position:sticky;top:24px;display:grid;gap:18px}.kvd .pan p{min-height:4.7em}}
+.dg{background:var(--card);border-radius:30px;box-shadow:var(--clay);padding:16px 8px 12px}.dg svg{display:block;width:100%;max-width:450px;margin:auto;overflow:visible}.dg text{font:600 14.5px Figtree,sans-serif;fill:var(--ink);text-anchor:middle}.dg .s{font-weight:500;font-size:13px;fill:#46574f}.dg .L{font-weight:700;text-anchor:start}
+.dg .n rect{fill:#fff;stroke:#2b3a3626;stroke-width:1.5;transition:fill .3s}.dg .n.on rect{fill:var(--ac);stroke:var(--ink);stroke-width:2}.dg .e{fill:none;stroke:#8fa49a;stroke-width:2.5}.dg .e.on{stroke:#b9583a;stroke-width:4}
+.dg .tl rect{fill:var(--but);stroke:#2b3a3640}.dg .tl.p rect{fill:var(--sage)}.dg .tl.w{animation:tin .6s both}.dg .tl.u{animation:tu .7s calc(var(--i)*.07s) both}.dg .tl{transform-box:fill-box;transform-origin:center}@keyframes tin{0%{transform:translateY(-34px) scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:none}}@keyframes tu{40%{transform:translateY(-9px) scale(1.06)}}
+.dg .tl text{font-size:11.5px}.dg .tl .kv{font:600 10px var(--fm)}.ball{stroke:var(--ink);stroke-width:1.5}
+.sts{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}.sts span{background:#2b3a3612;border-radius:11px;padding:7px 12px;font-weight:600;font-size:14.5px;color:var(--mut)}.sts .on{background:var(--ac);color:var(--ink);box-shadow:var(--clay)}
+.spd{background:var(--but);border-radius:26px;box-shadow:var(--clay);padding:18px 20px}.spd p{margin:0;font-size:19px;font-weight:600;min-height:1.5em}.spd small{font-size:14px;font-weight:500;color:#5c5334}.tb{display:flex;gap:4px;height:36px;margin-top:10px}.tb i{border-radius:9px;background:#fff8;font:600 13px/36px Figtree,sans-serif;text-align:center;overflow:hidden;white-space:nowrap;flex:1;transition:background-color .3s}.tb i:first-child{flex:4}.tb i.on{background:#86a6ca}.tb i.on+i.on,.tb i.on~i.on{background:var(--ac)}
+@media(max-width:899px){.rt{display:contents}.kvd .pan{position:sticky;bottom:8px;z-index:3;margin:14px 0;padding:16px 18px;gap:9px;box-shadow:var(--clay),0 -6px 26px #2b3a3633}.kvd .pan h3{font-size:21px}.kvd .pan p{font-size:16px;line-height:1.4;min-height:4.2em}}
+.faq{display:grid;gap:14px;margin-top:26px}@media(min-width:760px){.faq{grid-template-columns:repeat(3,minmax(0,1fr))}}.faq>div{border-radius:24px;padding:18px 20px;background:var(--sky);box-shadow:var(--clay)}.faq>div:nth-child(2){background:var(--sage)}.faq>div:nth-child(3){background:var(--blush)}.faq p{margin:8px 0 0;font-size:16px;line-height:1.45}
 .cap{margin:18px 0 0;font-size:clamp(18px,1.9vw,22px);font-weight:600;line-height:1.3;letter-spacing:-.01em;min-height:2.6em;max-width:34em}.cap b{background:var(--but);border-radius:9px;padding:1px 9px;margin-right:4px}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mut)}.key span{display:flex;align-items:center;gap:7px}.key i{width:17px;height:17px;border-radius:6px;box-shadow:inset 0 -2px 3px #2b3a3630}
 .ans{font-size:clamp(20px,2.3vw,28px);line-height:1.3;min-height:3.5em;font-weight:600;letter-spacing:-.015em;margin-top:16px}.ans .last{background:var(--ac);border-radius:9px;padding:0 .2em}.ans small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--mut);margin-bottom:3px}
@@ -82,6 +91,8 @@ input[type=text]{width:100%;font:500 18px/1.3 Figtree,sans-serif;padding:15px 18
 <div class="c5"><div class="fig f5"><i>TTFT</i><i></i><i></i><i></i></div><h3>TTFT and TPOT</h3><p>Time to first token, and time per output token. This is how companies measure LLM speed.</p></div></div>
 <p style="margin-top:22px"><b>Try this:</b> turn the KV cache off and run it again. Every block has to be computed again for each new token. That is why the KV cache matters.</p></div></section>
 
+
+
 <section class="band"><div class="in g e"><div><h2>Type anything and see its tokens</h2><p>The model never reads letters or words. A tokenizer splits text into tokens and turns each one into an ID.</p><p class="mut sm">This uses simple rules to imitate a tokenizer, so counts are close, not exact. Hindi and Hinglish usually need more tokens than English, so they cost more and fill the context faster.</p></div>
 <div><label for="tx">Your text</label><input type="text" id="tx" maxlength="140" value="Regulatory documents ka summary banao" spellcheck="false" autocomplete="off"><div style="display:flex;align-items:baseline;gap:14px;margin:12px 0"><span class="big" id="tc"></span><span>tokens</span></div><div class="chips" id="tk"></div></div></div></section>
 
@@ -89,6 +100,14 @@ input[type=text]{width:100%;font:500 18px/1.3 Figtree,sans-serif;padding:15px 18
 
 <section class="band calc"><div class="in g e"><div><h2>The KV cache eats GPU memory</h2><p>Every token of every active user stays in GPU memory while the answer is generated. Often this limit, not compute, decides how many users one GPU can serve.</p><p class="sm">Example: Llama 3 8B, 16-bit. 32 layers, 8 KV heads, 128 dimensions per head.<br><code>2 x 32 x 8 x 128 x 2 bytes = 128 KB per token</code></p><p class="sm">The 2 at the start is for one key and one value.</p></div>
 <div><label for="cx" id="cl"></label><input type="range" id="cx" min="0" max="7" value="3"><label for="us" id="ul"></label><input type="range" id="us" min="1" max="100" value="20"><div class="big" id="gb" style="margin-top:14px"></div><div class="gpu" id="gu" aria-hidden="true"></div><p id="gt" aria-live="polite"></p></div></div></section>
+
+<section class="band" id="kv-diagram"><div class="in"><h2>Follow “What does RAG do?” through the LLM</h2><p>Prefill, KV cache and decode in one architecture. Watch the same tokens go in, get stored, get reused in the decode loop, and come out as an answer.</p><div class="sts" id="ds"></div>
+<div class="kvd"><div class="dg"><svg id="dv" viewBox="0 0 360 734" role="img" aria-label="Architecture: your question goes into the LLM, is tokenized, checked against the KV cache, computed or reused, passed through attention, and the next token is picked. It loops until the end token, then the answer is streamed."><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6f837a"/></marker></defs>
+<rect x="2" y="66" width="356" height="600" rx="30" fill="#cddcec" opacity=".6"/><text class="L" x="20" y="90">LLM</text><rect x="12" y="158" width="322" height="346" rx="24" fill="#c4dace"/><text class="L s" x="24" y="180">Every layer</text><g id="de"></g><g id="dn"></g><g id="dtl"></g><g id="db"></g></svg></div>
+<div class="rt"><div class="pan"><h3 id="dt"></h3><p id="dx" aria-live="polite"></p><div class="r"><button class="ent" id="dp">Play</button><button id="dne">Next step</button><button id="dr">Restart</button></div></div>
+<div class="spd"><small>Streamed answer</small><p id="dan"></p><small id="dms"></small><div class="tb" id="dtb"></div></div></div></div>
+<div class="faq"><div><h3>Does it save the answer?</h3><p>No. It saves keys and values while one answer is being written. Reusing a whole answer is <b>semantic caching</b>, which you build outside the LLM.</p></div><div><h3>Do I switch it on?</h3><p>Usually not. Serving engines such as vLLM and API providers do it for you. In a RAG app it lives on the LLM side, in GPU memory.</p></div><div><h3>When is it cleared?</h3><p>Normally when the request ends. With <b>prefix caching</b>, a new request can reuse it, but only if the prompt starts with exactly the same tokens.</p></div></div>
+</div></section>
 
 <section class="band"><div class="in"><h2>How companies serve it faster</h2><div class="fix" id="fx"></div></div></section>
 
@@ -183,6 +202,41 @@ const size=()=>{const w=$('cv').clientWidth,h=$('cv').clientHeight;if(!w)return;
 let ptr=[0,0],vis=true;addEventListener('pointermove',e=>ptr=[e.clientX/innerWidth-.5,e.clientY/innerHeight-.5]);R.domElement.onclick=()=>at===0||at>=END()?$('pl').click():$('nx').click();
 const fr=t=>{const d=Math.min(.05,(t-last)/1000||0);last=t;clock+=d;for(const w of tw.slice()){const k=(clock-w.t)/w.d;if(k<0)continue;w.f(w.e(Math.min(1,k)));if(k>=1){tw.splice(tw.indexOf(w),1);w.z&&w.z()}}if(!still){G.rotation.y+=(ptr[0]*.24+Math.sin(t/2800)*.03-G.rotation.y)*.05;if(at===0&&!tw.length)key.position.y=1.75+Math.sin(t/700)*.07}if(vis&&!document.hidden)R.render(scene,cam);requestAnimationFrame(fr)};
 const boot=()=>{lastSt='';sync();size();requestAnimationFrame(fr);const ro=new ResizeObserver(size);ro.observe($('cv'));const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe($('cv'))};Promise.race([document.fonts.load('700 40px Figtree'),new Promise(q=>setTimeout(q,1500))]).then(boot,boot)}
+}</script>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N={A:[92,6,176,42,'What does RAG do?'],B:[100,98,160,40,'Tokenizer'],C:[78,190,204,42,'Already stored?'],E:[22,270,150,46,'No: compute K, V'],F:[22,346,302,80,''],G:[69,452,222,40,'Attention + feed-forward'],H:[100,530,160,40,'Pick next token'],I:[100,600,160,40,'End token?'],J:[70,686,220,42,'Answer reaches you']};
+const P={AB:'M180 48V94',BC:'M180 138V186',CE:'M130 232V250H97V266',EF:'M97 316V342',CF:'M230 232V250H262V342',FG:'M180 426V448',GH:'M180 492V526',HI:'M180 570V596',IJ:'M180 640V682',IC:'M260 620H346V148H186'};
+$('de').innerHTML=Object.entries(P).map(([k,d])=>`<path class="e" id="p${k}" d="${d}" marker-end="url(#ah)"/>`).join('')+'<text class="s" x="298" y="613">No, loop</text><text class="s" x="200" y="661">Yes</text><text class="s" x="298" y="296">Yes: reuse</text><text class="s" x="122" y="335">store</text>';
+$('dn').innerHTML=Object.entries(N).map(([k,[x,y,w,h,a]])=>`<g class="n" id="n${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="15"/><text x="${x+w/2}" y="${y+h/2+5}">${a}</text></g>`).join('')+'<text class="L" x="34" y="365" style="font-size:13.5px">KV cache</text>';
+const Q=['What','does','RAG','do','?'],O=['RAG','finds','right'],ST=['Tokenize','Prefill','Store in KV cache','Reuse KV cache','Decode','TTFT and TPOT'];
+// node, edges, stage, title, text, cached, new, reused, balls, tokens out
+const S=[['A','',0,'You press Enter','Your question goes to the LLM.',0,0,0,0,0],
+['B','AB',0,'Tokenize','The question becomes 5 tokens: What, does, RAG, do, ?',0,0,0,5,0],
+['C','BC',1,'Prefill starts','All 5 tokens enter the layers together. Is anything stored yet? No.',0,0,0,5,0],
+['E','CE',1,'Prefill computes','Each layer computes a key and a value for all 5 tokens, in parallel.',0,0,0,5,0],
+['F','EF',2,'The KV cache stores them','5 keys and 5 values are now saved in every layer.',5,5,0,5,0],
+['G','FG',1,'Attention reads the cache','Each token uses its query to find which earlier keys matter, then takes their values.',5,0,5,5,0],
+['H','GH',5,'First token: “RAG”','The LLM picks its first answer token. The time until now is TTFT, time to first token.',5,0,0,1,1],
+['I','HI',4,'Is it the end?','No. So the new token “RAG” goes back in. This loop is decode.',5,0,0,1,1],
+['C','IC',4,'Decode: only one token','Now just one new token enters the layers, not all 6.',5,0,0,1,1],
+['F','CF',3,'The KV cache is reused','The 5 old tokens are already stored, so nothing is computed for them again.',5,0,5,5,1],
+['E','CE',4,'Compute only the new one','The layer computes a key and a value just for the new “RAG”.',5,0,0,1,1],
+['F','EF',2,'The cache grows by one','Now 6 tokens are stored in every layer.',6,1,0,1,1],
+['G','FG',3,'Attention reuses all of them','The new token’s query looks at all 6 stored keys and values.',6,0,6,1,1],
+['H','GH',5,'Next token: “finds”','This took much less time. It is TPOT, time per output token.',6,0,0,1,2],
+['F','IC CE EF',4,'The loop repeats','One token in, one pair stored, one token out: “the”, “right”, “chunks”.',8,2,0,1,5],
+['J','HI IJ',5,'Done','The end token stops the loop. The answer is complete and the KV cache is cleared.',0,0,0,1,5]];
+const AN=['RAG','finds','the','right','chunks'],TK=[...Q,'RAG','finds','the'];
+let a=0,t=0,run=0;
+const balls=(e,n)=>{const id=++run;$('db').innerHTML='';if(still||!e||!n)return;const ps=e.split(' ').map(k=>$('p'+k)),L=ps.map(p=>p.getTotalLength()),T=L.reduce((x,y)=>x+y,0),D=Math.max(750,Math.min(1900,T*3.2)),cs=Array.from({length:n},(_,i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',7);c.setAttribute('class','ball');c.setAttribute('fill',n===1?'#e09a7e':'#f2e4b8');$('db').append(c);return c}),t0=performance.now();
+const f=now=>{if(id!==run)return;let live=0;cs.forEach((c,i)=>{const k=(now-t0-i*90)/D;c.setAttribute('opacity',k<0||k>1?0:1);if(k<=1)live=1;let q=Math.max(0,Math.min(1,k));q=(q<.5?2*q*q:1-(2-2*q)**2/2)*T;let j=0;while(j<L.length-1&&q>L[j]){q-=L[j];j++}const p=ps[j].getPointAtLength(q);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y)});if(live)requestAnimationFrame(f);else $('db').innerHTML=''};requestAnimationFrame(f)};
+const show=mv=>{const[n,e,g,h,x,k,w,u,b,o]=S[a],es=e.split(' ');for(const i in N)$('n'+i).classList.toggle('on',i===n);for(const i in P)$('p'+i).classList.toggle('on',es.includes(i));$('dt').textContent=h;$('dx').textContent=x;$('ds').innerHTML=ST.map((c,i)=>`<span class="${i===g?'on':''}">${c}</span>`).join('');
+$('dtl').innerHTML=TK.slice(0,k).map((c,i)=>`<g class="tl ${i<5?'':'p'} ${i>=k-w?'w':u?'u':''}" style="--i:${i}"><rect x="${28+i*36.6}" y="374" width="34" height="44" rx="9"/><text x="${45+i*36.6}" y="391">${c}</text><text class="kv" x="${45+i*36.6}" y="409">K V</text></g>`).join('')||'<text class="s" x="173" y="400">empty</text>';
+$('dan').textContent=AN.slice(0,o).join(' ')+(a===S.length-1?'.':'');$('dtb').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<o?'on':''}">${i?'TPOT':'TTFT'}</i>`).join('');$('dms').textContent=o?`Sample: 124 ms to the first token${o>1?', then 20 ms for each next token':''}`:'Waiting for the first token';
+$('dne').disabled=a===S.length-1;$('dp').textContent=t?'Pause':a===S.length-1?'Play again':'Play';balls(e,b);
+if(mv&&innerWidth<900){const r=$('n'+n).getBoundingClientRect(),y=r.top-innerHeight*.27;if(Math.abs(y)>70)scrollBy({top:y,behavior:still?'auto':'smooth'})}};
+const stop=()=>{clearInterval(t);t=0};$('dne').onclick=()=>{stop();if(a<S.length-1)a++;show(1)};$('dr').onclick=()=>{stop();a=0;show(1)};$('dp').onclick=()=>{if(t){stop();return show()}if(a===S.length-1)a=0;else a++;t=setInterval(()=>{if(a<S.length-1)a++;if(a===S.length-1)stop();show(1)},3600);show(1)};show();
 }</script>
 </body>
 </html>
