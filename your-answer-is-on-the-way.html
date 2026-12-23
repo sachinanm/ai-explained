@@ -44,7 +44,28 @@ input[type=range]{width:100%;height:40px;accent-color:var(--sun);margin:0;displa
 .met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}@media(min-width:760px){.met{grid-template-columns:repeat(4,minmax(0,1fr))}}.met b{display:block;font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.met span{font-size:15px}
 @media(max-width:939px){.live{display:flex;flex-direction:column}.live .pan{order:-1}.det{min-height:0}}
 /* rest */
-.how{border-top:4px solid var(--ink);margin-top:26px;padding-top:20px;display:grid;gap:30px 56px}@media(min-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}.how p{margin:8px 0 14px}.how dl{margin:0}.how dt{font-weight:700;margin-top:10px}.how dd{margin:0}.how ol{margin:8px 0 22px;padding-left:1.25em}.how li{margin-bottom:8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);background:var(--paper);margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.hl{padding:calc(env(safe-area-inset-top,0px) + 34px) max(5vw,16px) 26px}.hl h1{font-size:clamp(54px,9.4vw,150px);letter-spacing:-.045em;line-height:.93;max-width:none}.hl p{font-size:clamp(19px,1.8vw,24px);line-height:1.35;margin-top:22px;max-width:24em}
+.hr{background:var(--blue);color:var(--white);padding:34px max(5vw,16px) 40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px}
+.box{background:var(--white);color:var(--ink);width:100%;max-width:560px;padding:17px 20px;font-size:clamp(20px,2vw,27px);font-weight:600;letter-spacing:-.01em;min-height:66px}.car{display:inline-block;width:3px;height:1.1em;background:var(--red);vertical-align:-.18em;margin-left:3px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.key3{border:0;padding:0;width:min(100%,430px);height:clamp(158px,21vw,248px);background:oklch(38% .16 28);color:var(--white);box-shadow:0 20px 0 oklch(26% .12 266)}.key3:hover,.key3:active{background:oklch(38% .16 28)}
+.key3 span{display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding:22px 26px;background:var(--red);transform:translateY(-22px);transition:transform .09s}.key3:hover span{transform:translateY(-17px)}.key3:active span,.key3.dn span{transform:none}
+.key3 b{font-size:clamp(44px,5.4vw,78px);letter-spacing:-.045em;line-height:.9}.key3 svg{width:clamp(54px,6vw,86px);align-self:flex-start}
+.key3{margin-top:22px}.hint{margin:22px 0 0;font-weight:600}.hr .qs button{min-height:44px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,56fr) minmax(0,44fr);min-height:min(100vh,860px)}.hl{padding-right:0;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:44px}.hl h1{font-size:clamp(76px,9.6vw,156px)}.hr{padding-left:4vw}}
+.cards{display:grid;gap:12px;margin:34px 0 0;grid-template-columns:minmax(0,1fr)}.cards>div{padding:20px;display:flex;flex-direction:column}.cards h3{font-size:28px;margin-top:20px}.cards p{margin:8px 0 0;font-size:16px;line-height:1.4}
+@media(min-width:620px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.cards>div{grid-column:span 3}.cards .c5{grid-column:span 6}}@media(min-width:1000px){.cards>div{grid-column:span 2}.cards .c4,.cards .c5{grid-column:span 3}}
+.c1{background:var(--sun)}.c2{background:var(--blue);color:var(--white)}.c3{background:var(--ink);color:var(--white)}.c4{background:var(--red);color:var(--white)}.c5{background:var(--pale)}
+.fig{height:128px;display:flex;align-items:center;gap:5px;overflow:hidden}.fig i{font-style:normal}
+.f1 i{background:var(--ink);color:var(--white);font:600 15px/1 var(--fm);padding:14px 9px;animation:f1 4.5s infinite}.f1 i:nth-child(1){--x:12px}.f1 i:nth-child(2){--x:6px}.f1 i:nth-child(3){--x:0px}.f1 i:nth-child(4){--x:-6px}.f1 i:nth-child(5){--x:-12px}@keyframes f1{0%,12%{transform:translateX(var(--x))}30%,88%{transform:none}100%{transform:translateX(var(--x))}}
+.f2 i,.f4 i{flex:1;height:104px;border:2px solid var(--white);position:relative}.f2 i:after,.f4 i:after{content:"";position:absolute;inset:0;background:var(--white)}.f2 i:after{transform-origin:top;animation:f2 4.5s infinite}@keyframes f2{0%,10%{transform:scaleY(0)}38%,90%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.f3{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center}.f3 i{height:49px;display:grid;place-items:center;font-weight:700;font-size:20px;background:var(--white);color:var(--ink);animation:f3 4.5s infinite}.f3 i:nth-child(n+6){background:var(--sun)}.f3 i:nth-child(5n+2){animation-delay:.18s}.f3 i:nth-child(5n+3){animation-delay:.36s}.f3 i:nth-child(5n+4){animation-delay:.54s}.f3 i:nth-child(5n){animation-delay:.72s}@keyframes f3{0%{opacity:.15}16%,86%{opacity:1}100%{opacity:.15}}
+.f4 i:after{animation:f4 4.5s infinite backwards}#idea h2{text-wrap:balance}.f4 i:nth-child(2):after{animation-delay:.4s}.f4 i:nth-child(3):after{animation-delay:.8s}.f4 i:nth-child(4):after{animation-delay:1.2s}.f4 i:nth-child(5):after{animation-delay:1.6s}.f4 i:nth-child(6):after{animation-delay:2s}.f4 i:nth-child(7):after{animation-delay:2.4s}@keyframes f4{0%{transform:scale(0)}7%,44%{transform:none;opacity:1}56%,100%{transform:none;opacity:0}}
+.f5 b{font-size:17px}.f5 i{height:58px;background:var(--red);flex:1}.f5 i:first-of-type{flex:7;background:var(--blue)}
+.map{display:grid;gap:28px;margin-top:44px;border-top:4px solid var(--ink);padding-top:28px}@media(min-width:760px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1040px){.map{grid-template-columns:4fr 5fr 4fr;gap:40px}}
+.map ol{margin:12px 0 0;padding-left:1.3em}.map li{margin-bottom:7px}.map .try{background:var(--sun);padding:20px;align-self:start}.try p{margin:10px 0 0}@media(min-width:760px) and (max-width:1039px){.map .try{grid-column:span 2}}
+.mini{background:var(--blue);padding:16px;display:grid;gap:9px;grid-template-columns:3fr 2fr;grid-template-rows:20px 88px 44px 40px;align-self:start}.mini div{position:relative}.mini u{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;background:var(--red);color:var(--white);font-weight:700;font-size:16px;text-decoration:none;display:grid;place-items:center}
+.m1{grid-column:1/3;border-top:4px solid var(--white)}.m1 u{top:9px!important}.m2{background:repeating-linear-gradient(90deg,var(--white) 0 9px,transparent 9px 12px)}.m3{background:var(--white);grid-row:2/4;grid-column:2}.m4{border-top:2px solid var(--white)}.m5{grid-column:1/3;border-top:2px solid var(--white)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:12px}.key span{display:flex;align-items:center;gap:7px}.key i{width:15px;height:15px;border:1px solid var(--white)}
 .iv{background:var(--sun);padding:12px 14px;font-size:16px;line-height:1.4;margin-top:auto}.iv b{display:block;font-size:14px}
 .met small{font-size:.45em;letter-spacing:0;margin-left:.15em}@media(min-width:760px){.met{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
@@ -61,27 +82,27 @@ details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:600;f
 </head>
 <body>
 
-<header class="band top"><div class="in"><a class="nav" href="./">Back to AI Explained</a><h1>What happens when you press Enter</h1>
-<p style="font-size:20px">Follow one question through an LLM, from request to streamed answer.</p>
-<div class="how"><div><h3>What this page explains</h3>
-<p>When you send a question to ChatGPT, Claude or a RAG app, the model does not write the answer in one go. It runs a process called <b>inference</b>. This page runs a small version of it in front of you, so you can see each stage.</p>
-<dl><dt>Tokenize</dt><dd>Your text is split into small pieces called tokens. Each token becomes a number, its token ID.</dd>
-<dt>Prefill</dt><dd>The model reads all the tokens of your prompt together. This is the wait before the first word appears.</dd>
-<dt>KV cache</dt><dd>For every token, each layer saves a key and a value. The model reuses them later, so it does not have to read everything again.</dd>
-<dt>Decode</dt><dd>The model writes the answer one token at a time. It scores the possible next tokens, picks one, adds it, and repeats.</dd>
-<dt>TTFT and TPOT</dt><dd>Time to first token, and time per output token. Companies use these two numbers to measure how fast an LLM feels.</dd></dl></div>
-<div><h3>How the screen below works</h3>
-<ol><li><b>The top line</b> shows which stage is running now.</li>
-<li><b>The grid</b> is the KV cache. One column is one token, and one row is one layer of the model. White is your prompt, red is the answer, and yellow is being computed right now.</li>
-<li><b>The white panel</b> explains the current step, shows the data, and gives you a line to say in an interview.</li>
-<li><b>The streamed answer</b> grows by one token at each decode step.</li>
-<li><b>The numbers</b> show speed and how much work the model has done so far.</li></ol>
-<h3>Try this</h3>
-<p>Pick a question and tap <b>Press Enter</b> to watch it all, or <b>Next step</b> to go slowly. Then turn the <b>KV cache</b> off and run it again. The whole grid turns yellow at every step, because the model has to compute every token again. That is why the KV cache matters.</p></div></div>
-<h3 style="margin-top:26px">Pick a question to start</h3><div class="r" id="qs" style="margin-top:12px"></div></div></header>
+<header class="hero"><div class="hl"><a class="nav" href="./" style="align-self:flex-start">Back to AI Explained</a><h1>What happens when you press Enter</h1><p>Watch an LLM turn one question into an answer, token by token.</p></div>
+<div class="hr"><div class="box"><span id="hq"></span><i class="car"></i></div>
+<button class="key3" id="big" aria-label="Press Enter to run the model"><span><b>Enter</b><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M56 6v18H12M24 11L11 24l13 13" fill="none" stroke="currentColor" stroke-width="7"/></svg></span></button>
+<p class="hint">Press it, or hit Enter on your keyboard</p><div class="r qs"></div></div></header>
+
+<section class="band" id="idea"><div class="in"><h2>The model does not write the answer in one go</h2>
+<p style="font-size:19px">When you send a question to ChatGPT, Claude or a RAG app, the model runs a process called <b>inference</b>. It has these stages, and you are about to run them.</p>
+<div class="cards">
+<div class="c1"><div class="fig f1"><i>What</i><i>does</i><i>RAG</i><i>do</i><i>?</i></div><h3>Tokenize</h3><p>Your text is split into small pieces called tokens. Each one becomes a number, its token ID.</p></div>
+<div class="c2"><div class="fig f2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Prefill</h3><p>The model reads your whole prompt together. This is the wait before the first word.</p></div>
+<div class="c3"><div class="fig f3"><i>K</i><i>K</i><i>K</i><i>K</i><i>K</i><i>V</i><i>V</i><i>V</i><i>V</i><i>V</i></div><h3>KV cache</h3><p>Each layer saves a key and a value for every token, so nothing has to be read again.</p></div>
+<div class="c4"><div class="fig f4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Decode</h3><p>The answer is written one token at a time: score the options, pick one, add it, repeat.</p></div>
+<div class="c5"><div class="fig f5"><b>TTFT</b><i></i><i></i><i></i><i></i><i></i><b>TPOT</b></div><h3>TTFT and TPOT</h3><p>Time to first token, and time per output token. This is how companies measure LLM speed.</p></div>
+</div>
+<div class="map"><div class="mini" aria-hidden="true"><div class="m1"><u>1</u></div><div class="m2"><u>2</u></div><div class="m3"><u>3</u></div><div class="m4"><u>4</u></div><div class="m5"><u>5</u></div></div>
+<div><h3>How to read the screen below</h3><ol><li><b>Stage line:</b> which stage is running now.</li><li><b>KV cache grid:</b> one column is one token, and one row is one layer.</li><li><b>Step panel:</b> what the model is doing, and how to say it in an interview.</li><li><b>Streamed answer:</b> it grows by one token at each decode step.</li><li><b>Numbers:</b> speed, and how many tokens the model has computed.</li></ol></div>
+<div class="try"><h3>Try this</h3><p>Run it once. Then turn the <b>KV cache</b> off and run it again. The whole grid turns yellow at every step, because every token has to be computed again.</p></div></div>
+</div></section>
 
 <section class="band stage"><div class="in">
-<div class="ph" id="ph"></div>
+<div class="r qs" style="margin-bottom:4px"></div><div class="ph" id="ph"></div>
 <div class="g live"><div>
 <div class="kt"><b>KV cache</b><span id="kn"></span></div><div class="kv" id="kv" role="img" aria-label="KV cache: one column per token, one row per layer"></div>
 <div class="key"><span><i style="background:var(--white)"></i>prompt token, stored</span><span><i style="background:var(--red)"></i>answer token, stored</span><span><i style="background:var(--sun)"></i>being computed now</span></div>
@@ -152,7 +173,9 @@ $('nx').disabled=at>=END();$('pl').textContent=timer?'Pause':at===0?'Press Enter
 const step=()=>{if(at>=END())return;at++;if(at>=D0&&at<END())ch[at-D0]=pick(at-D0);if(at===END()){const a=ch.join();same=prev[qi]===null?'':prev[qi]===a?'Same answer as last time.':'Different answer from last time.';prev[qi]=a}};
 const stop=()=>{clearTimeout(timer);timer=0},loop=()=>{step();if(at>=END()){stop();draw();return}timer=setTimeout(loop,at<4?2600:at===4?3200:at===D0?2400:850);draw()},reset=()=>{stop();at=0;ch=[];same='';draw()};
 $('pl').onclick=()=>{if(timer){stop();draw();return}if(at>=END()){at=0;ch=[];same=''}loop()};$('nx').onclick=()=>{stop();step();draw()};$('rs').onclick=reset;
-$('qs').innerHTML=QS.map((q,i)=>`<button aria-pressed="${!i}">${q[0]}</button>`).join('');[...$('qs').children].forEach((b,i)=>b.onclick=()=>{qi=i;[...$('qs').children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));reset();document.querySelector('.stage').scrollIntoView({behavior:still?'auto':'smooth'})});
+const QB=document.querySelectorAll('.qs'),stage=document.querySelector('.stage'),mark=()=>{QB.forEach(w=>[...w.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===qi)));$('hq').textContent=QS[qi][0]};QB.forEach(w=>{w.innerHTML=QS.map(q=>`<button aria-pressed="false">${q[0]}</button>`).join('');[...w.children].forEach((b,i)=>b.onclick=()=>{qi=i;mark();reset()})});mark();
+const enter=()=>{const k=$('big');k.classList.add('dn');setTimeout(()=>{k.classList.remove('dn');stage.scrollIntoView({behavior:still?'auto':'smooth'});reset();setTimeout(loop,still?0:700)},190)};$('big').onclick=enter;
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&e.target===document.body&&scrollY<innerHeight*.6){e.preventDefault();enter()}});
 $('t').oninput=()=>{T=$('t').value/10;$('tl').textContent=`Temperature ${T.toFixed(1)}`;if(at>=D0&&at<END())$('det').innerHTML=bars(at-D0)};$('hi').onclick=()=>{hist=hist?0:1;draw()};$('ca').onclick=()=>{cache=cache?0:1;draw()};
 const type=()=>{const a=tok($('tx').value);$('tc').textContent=a.length;$('tk').innerHTML=a.map(t=>`<span>${esc(t.replace(/ /g,'·'))}<small>${id(t)}</small></span>`).join('')};$('tx').oninput=type;type();
 $('wo').innerHTML=[['Inference','Running a trained model to get an output. The weights do not change.'],['Chat template','The format that joins system, user and assistant messages into one text.'],['BPE tokenizer','Byte-pair encoding. It splits text into common subword pieces.'],['Context window','The most tokens the model can handle at once, input and output together.'],['Self-attention','Each token uses queries, keys and values to pull information from earlier tokens.'],['KV cache','Stored keys and values of earlier tokens, so they are not computed again.'],['Logits','Raw scores for every token in the vocabulary, before softmax.'],['Top-p sampling','Pick only from the smallest set of tokens whose probabilities add up to p.'],['Autoregressive','Each new token depends on all the tokens before it.'],['TTFT and TPOT','Time to first token and time per output token. Together they describe latency.'],['Throughput','Total tokens per second across all users. It often trades off against latency.'],['P95 latency','95% of requests are faster than this. Averages hide the slow ones.']].map(w=>`<div><dt>${w[0]}</dt><dd>${w[1]}</dd></div>`).join('');
