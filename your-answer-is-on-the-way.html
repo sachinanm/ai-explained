@@ -2,260 +2,165 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your answer is on the way · AI Explained</title>
-<meta name="description" content="Type a question and track it like a food order, from your phone to the model and back, token by token.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Press Enter and watch LLM inference step by step: tokens, prefill, KV cache, decode and streaming.">
+<title>What happens when you press Enter · AI Explained</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Radio+Canada+Big:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--butter:#FFD23F;--ink:#000;--paper:#fff;--chilli:#FF4D3D;--mint:#2EC4A0;--sky:#4D9DFF;--soft:#FFF3C4}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--butter);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:18px;line-height:1.5}
-a{color:var(--ink);text-underline-offset:3px}
-:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
-.wrap{max-width:920px;margin:0 auto;padding:28px 20px 60px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:16px}
-h1{font-size:clamp(40px,7vw,76px);line-height:.98;letter-spacing:-.03em;margin:36px 0 14px;font-weight:800;text-wrap:balance}
-.lead{font-size:clamp(18px,2.4vw,22px);max-width:680px;margin:0 0 28px}
-.card{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:24px}
-label{font-weight:800;display:block;margin-bottom:10px;font-size:18px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-input[type=text]{flex:1 1 300px;min-width:0;font:inherit;font-size:20px;padding:14px 16px;border:4px solid var(--ink);border-radius:14px;background:var(--soft)}
-button{font:inherit;font-weight:800;font-size:18px;border:4px solid var(--ink);border-radius:14px;padding:12px 20px;background:var(--chilli);color:#fff;cursor:pointer;box-shadow:5px 5px 0 var(--ink);min-height:52px;transition:transform .12s ease-out,box-shadow .12s ease-out}
-button:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
-button:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
-button.ghost{background:var(--paper);color:var(--ink)}
-button:disabled{opacity:.55;cursor:not-allowed}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chips button{font-size:15px;padding:6px 12px;min-height:40px;box-shadow:3px 3px 0 var(--ink);background:var(--paper);color:var(--ink);font-weight:600}
-/* track */
-.trackcard{margin-top:34px}
-.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0 6px}
-.line{position:absolute;left:10%;right:10%;top:25px;height:6px;background:var(--ink)}
-.fill{position:absolute;left:10%;top:25px;height:6px;background:var(--mint);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.stop{position:relative;text-align:center;font-weight:600;font-size:14px;line-height:1.15}
-.dot{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;border:4px solid var(--ink);background:var(--paper);display:grid;place-items:center;font-weight:800;font-size:22px;transition:background .3s,transform .3s}
-.stop.done .dot{background:var(--mint)}
-.stop.now .dot{background:var(--chilli);color:#fff;transform:scale(1.15);box-shadow:4px 4px 0 var(--ink)}
-.scoot{position:absolute;top:-34px;left:10%;transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.8,.2,1)}
-.status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;font-weight:600}
-.pill{background:var(--chilli);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;font-weight:800}
-.pill.ok{background:var(--mint);color:var(--ink)}
-/* steps */
-.step{margin-top:26px;opacity:.45;transition:opacity .4s}
-.step.on{opacity:1}
-.step h2{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}
-.step .what{margin:0 0 14px;max-width:700px}
-pre{margin:0;background:#111;color:#e8ffe9;border-radius:14px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5;border:4px solid var(--ink)}
-.checks p{margin:6px 0;display:flex;gap:10px;align-items:center;font-size:18px}
-.tick{width:26px;height:26px;flex:none}
-.tokens{display:flex;flex-wrap:wrap;gap:6px}
-.tok{border:3px solid var(--ink);border-radius:8px;padding:2px 8px;font-size:17px;white-space:pre;animation:pop .25s ease-out both}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.count{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1}
-.bars{display:grid;gap:8px;margin-top:10px}
-.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:16px}
-.bar .w{height:22px;border:3px solid var(--ink);border-radius:6px;background:var(--paper);overflow:hidden}
-.bar .w span{display:block;height:100%;background:var(--sky)}
-.bar.pick .w span{background:var(--chilli)}
-.bar.pick{font-weight:800}
-.bar .p{text-align:right;font-variant-numeric:tabular-nums}
-.chat{background:var(--soft);border:4px solid var(--ink);border-radius:18px;padding:16px 18px;min-height:90px;font-size:20px}
-.chat .you{background:var(--ink);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 14px;display:inline-block;margin-bottom:12px;max-width:100%}
-.caret{display:inline-block;width:10px;height:22px;background:var(--ink);vertical-align:-4px;margin-left:2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.meters{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
-.meter{border:3px solid var(--ink);border-radius:12px;background:var(--paper);padding:8px 14px;font-weight:600;font-variant-numeric:tabular-nums}
-.say{margin-top:16px;background:var(--sky);border:4px solid var(--ink);border-radius:16px;padding:14px 18px}
-.say b{display:block}
-.note{font-size:15px;color:#333;margin-top:10px}
-.finale{margin-top:34px;background:var(--ink);color:#fff;border-radius:22px;padding:26px;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--chilli)}
-.finale h2{margin:0 0 8px;font-size:clamp(28px,4.5vw,42px);line-height:1.05}
-.finale .big{color:var(--butter)}
-.finale button{background:var(--butter);color:var(--ink)}
-details{margin-top:16px;background:#222;border-radius:14px;padding:12px 16px}
-summary{cursor:pointer;font-weight:800}
-footer{margin-top:48px;font-size:15px}
-@media (max-width:560px){.stop{font-size:11px}.dot{width:42px;height:42px;font-size:18px}.line,.fill{top:18px}.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 48px;font-size:14px}.card{padding:18px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Hallmark · v2.0.0 · redesign: full · theme: Grid · genre: editorial · signature: the KV cache grid that fills while the answer is generated */
+:root{color-scheme:light;--paper:oklch(97.5% .005 90);--ink:oklch(18% .02 266);--blue:oklch(43% .2 266);--deep:oklch(35% .17 266);--red:oklch(58% .22 28);--sun:oklch(87% .17 92);--line:oklch(84% .01 266);--mut:oklch(42% .02 266);--pale:oklch(93% .02 266);--white:oklch(99% .003 90);
+--fd:"Radio Canada Big","Helvetica Neue",Arial,sans-serif;--fm:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--fd)}
+.band{padding-block:clamp(44px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1200px;margin:auto}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.02;margin:0;overflow-wrap:break-word}
+h1{font-size:clamp(44px,8vw,108px);max-width:9.5em}h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:24px;letter-spacing:-.02em;line-height:1.15}
+p{margin:12px 0;max-width:62ch}.sm{font-size:15px}.mut{color:var(--mut)}a{color:inherit;text-underline-offset:3px}
+.nav{display:inline-block;padding:12px 0;font-size:15px}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:32px}
+button{font:600 16px/1.2 var(--fd);color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:0;min-height:46px;padding:9px 16px;cursor:pointer;text-align:left}
+button:hover{background:var(--pale)}button:active{background:var(--sun)}button[aria-pressed=true]{background:var(--ink);color:var(--white)}button:disabled{opacity:.45;cursor:default}
+.ent{background:var(--red);border-color:var(--red);color:var(--white)}.ent:hover{background:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
+.r{display:flex;flex-wrap:wrap;gap:10px}
+/* stage */
+.stage{background:var(--blue);color:var(--white);padding-block:28px 40px}
+.ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:4px solid var(--white);margin:22px 0 26px}.ph span{padding:9px 4px 0 0;font-weight:600;font-size:clamp(13px,1.5vw,18px);opacity:.6}.ph .on{opacity:1;box-shadow:inset 0 5px 0 var(--sun);margin-top:-4px;padding-top:13px}.ph .was{opacity:1}
+.g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}@media(min-width:940px){.g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px}.g.e{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.kt{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:8px}.kt b{font-weight:600}
+.kv{display:grid;gap:2px;grid-auto-rows:clamp(15px,2.2vw,27px)}
+.kv i{border:1px solid oklch(99% 0 0/.28)}.kv i.k{background:var(--white);border-color:var(--white)}.kv i.h{background:oklch(80% .07 266);border-color:transparent}.kv i.a{background:var(--red);border-color:var(--red)}
+.kv i.now{animation:cp .7s both;animation-delay:calc(var(--d)*90ms)}@keyframes cp{0%{background:transparent;transform:scale(.4)}35%,70%{background:var(--sun);transform:scale(1)}}
+.kv i.re{animation:re .7s both;animation-delay:calc(var(--d)*60ms)}@keyframes re{0%,100%{background:transparent}40%,75%{background:var(--sun)}}
+.ans{border-top:2px solid var(--white);margin-top:20px;padding-top:12px;font-size:clamp(21px,2.6vw,30px);line-height:1.3;min-height:4.4em;font-weight:600;letter-spacing:-.01em}.ans .last{background:var(--red);padding:0 .12em}.ans small{display:block;font-size:15px;font-weight:400;letter-spacing:0;opacity:.85;margin-bottom:4px}
+.pan{background:var(--white);color:var(--ink);padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:14px}.pan p{margin:0}.pan h3{font-size:28px}
+.det{min-height:150px}
+pre{font:400 13px/1.55 var(--fm);margin:0;background:var(--pale);padding:12px 14px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:4px;font:400 14px/1.2 var(--fm)}.chips span{background:var(--pale);padding:6px 7px;white-space:pre}.chips span small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.chips .u{background:var(--sun)}
+.pb{display:grid;gap:7px}.pb div{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;gap:10px;align-items:center;font:400 14px/1.2 var(--fm)}.pb s{display:block;height:24px;background:var(--pale);text-decoration:none}.pb s u{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .3s}.pb .ch{font-weight:600}.pb .ch u{background:var(--red)}.pb em{font-style:normal;text-align:right}
+.ctl{display:grid;gap:16px;margin-top:26px;grid-template-columns:minmax(0,1fr)}@media(min-width:760px){.ctl{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}.ctl>div{border-top:2px solid var(--white);padding-top:10px}.ctl p{font-size:15px;margin:8px 0 0}
+input[type=range]{width:100%;height:40px;accent-color:var(--sun);margin:0;display:block}label{font-weight:600}
+.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}@media(min-width:760px){.met{grid-template-columns:repeat(4,minmax(0,1fr))}}.met b{display:block;font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.met span{font-size:15px}
+@media(max-width:939px){.live{display:flex;flex-direction:column}.live .pan{order:-1}.det{min-height:0}}
+/* rest */
+.how{border-top:4px solid var(--ink);margin-top:26px;padding-top:20px;display:grid;gap:30px 56px}@media(min-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}.how p{margin:8px 0 14px}.how dl{margin:0}.how dt{font-weight:700;margin-top:10px}.how dd{margin:0}.how ol{margin:8px 0 22px;padding-left:1.25em}.how li{margin-bottom:8px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:12px}.key span{display:flex;align-items:center;gap:7px}.key i{width:15px;height:15px;border:1px solid var(--white)}
+.iv{background:var(--sun);padding:12px 14px;font-size:16px;line-height:1.4;margin-top:auto}.iv b{display:block;font-size:14px}
+.met small{font-size:.45em;letter-spacing:0;margin-left:.15em}@media(min-width:760px){.met{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.calc{background:var(--ink);color:var(--white)}.calc h2{max-width:12em}.calc .big span{font-size:.4em;letter-spacing:0}.gpu{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:18px 0 8px}.gpu i{aspect-ratio:1;border:1px solid oklch(99% 0 0/.35)}.gpu i.f{background:var(--sun);border-color:var(--sun)}.gpu.over i{background:var(--red);border-color:var(--red)}.calc code{font:14px var(--fm);overflow-wrap:anywhere}
+.fix{border-top:4px solid var(--ink);margin-top:28px}.fix>div{display:grid;gap:2px 28px;padding:18px 0;border-bottom:1px solid var(--line)}@media(min-width:760px){.fix>div{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr) minmax(0,2fr);align-items:baseline}}.fix h3{letter-spacing:-.02em}.fix p{margin:0}.fix b{font-weight:600}
+input[type=text]{width:100%;font:400 18px/1.3 var(--fd);padding:13px 14px;border:2px solid var(--ink);border-radius:0;background:var(--white);color:var(--ink)}
+.big{font-size:clamp(70px,11vw,150px);font-weight:700;letter-spacing:-.05em;line-height:.95}
+.duo{display:grid;gap:0;margin-top:30px}@media(min-width:760px){.duo{grid-template-columns:1fr 1fr}}.duo>div{padding:clamp(20px,3vw,40px)}.duo .p{background:var(--ink);color:var(--white)}.duo .d{background:var(--red);color:var(--white)}.duo h3{font-size:clamp(34px,4vw,52px)}.duo dl{margin:18px 0 0}.duo dt{font-weight:600;margin-top:12px;border-top:1px solid oklch(99% 0 0/.4);padding-top:10px}.duo dd{margin:2px 0 0}
+.words{display:grid;gap:22px 44px;margin:28px 0 0}@media(min-width:760px){.words{grid-template-columns:repeat(3,minmax(0,1fr))}}.words div{border-top:3px solid var(--ink);padding-top:10px}.words dt{font-weight:700;font-size:20px;letter-spacing:-.02em}.words dd{margin:4px 0 0}
+.say{background:var(--sun)}.say ol{margin:24px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:18px}.say li{counter-increment:n;display:grid;grid-template-columns:2.2em minmax(0,1fr);font-size:clamp(18px,2vw,23px);line-height:1.35;max-width:52em}.say li:before{content:counter(n);font-weight:700;font-size:1.5em;line-height:1}
+details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:600;font-size:20px;line-height:1.3;padding:18px 0}details p{margin:0 0 20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top"><a href="./">← AI Explained</a><span>Explainer 04</span></div>
-  <h1>Your answer is on the way.</h1>
-  <p class="lead">Type any question and track it like a food order: from your phone to the model and back, one token at a time.</p>
 
-  <form class="card" id="orderForm" autocomplete="off">
-    <label for="q">Your question</label>
-    <div class="row">
-      <input type="text" id="q" name="q" maxlength="160" value="AI engineer kaise bane?" spellcheck="false">
-      <button type="submit" id="go">Place order</button>
-    </div>
-    <div class="chips" aria-label="Try one of these">
-      <button type="button" data-q="Explain RAG like I'm 10">Explain RAG like I'm 10</button>
-      <button type="button" data-q="Best biryani in Bengaluru?">Best biryani in Bengaluru?</button>
-      <button type="button" data-q="Write a leave email to my manager">Write a leave email to my manager</button>
-    </div>
-  </form>
+<header class="band top"><div class="in"><a class="nav" href="./">Back to AI Explained</a><h1>What happens when you press Enter</h1>
+<p style="font-size:20px">Follow one question through an LLM, from request to streamed answer.</p>
+<div class="how"><div><h3>What this page explains</h3>
+<p>When you send a question to ChatGPT, Claude or a RAG app, the model does not write the answer in one go. It runs a process called <b>inference</b>. This page runs a small version of it in front of you, so you can see each stage.</p>
+<dl><dt>Tokenize</dt><dd>Your text is split into small pieces called tokens. Each token becomes a number, its token ID.</dd>
+<dt>Prefill</dt><dd>The model reads all the tokens of your prompt together. This is the wait before the first word appears.</dd>
+<dt>KV cache</dt><dd>For every token, each layer saves a key and a value. The model reuses them later, so it does not have to read everything again.</dd>
+<dt>Decode</dt><dd>The model writes the answer one token at a time. It scores the possible next tokens, picks one, adds it, and repeats.</dd>
+<dt>TTFT and TPOT</dt><dd>Time to first token, and time per output token. Companies use these two numbers to measure how fast an LLM feels.</dd></dl></div>
+<div><h3>How the screen below works</h3>
+<ol><li><b>The top line</b> shows which stage is running now.</li>
+<li><b>The grid</b> is the KV cache. One column is one token, and one row is one layer of the model. White is your prompt, red is the answer, and yellow is being computed right now.</li>
+<li><b>The white panel</b> explains the current step, shows the data, and gives you a line to say in an interview.</li>
+<li><b>The streamed answer</b> grows by one token at each decode step.</li>
+<li><b>The numbers</b> show speed and how much work the model has done so far.</li></ol>
+<h3>Try this</h3>
+<p>Pick a question and tap <b>Press Enter</b> to watch it all, or <b>Next step</b> to go slowly. Then turn the <b>KV cache</b> off and run it again. The whole grid turns yellow at every step, because the model has to compute every token again. That is why the KV cache matters.</p></div></div>
+<h3 style="margin-top:26px">Pick a question to start</h3><div class="r" id="qs" style="margin-top:12px"></div></div></header>
 
-  <section class="card trackcard" aria-labelledby="trackTitle">
-    <h2 id="trackTitle" style="margin:0 0 30px;font-size:22px">Order tracking</h2>
-    <div class="track" id="track">
-      <div class="line" aria-hidden="true"></div><div class="fill" id="fill" aria-hidden="true"></div>
-      <svg class="scoot" id="scoot" width="54" height="34" viewBox="0 0 54 34" aria-hidden="true"><circle cx="12" cy="26" r="6" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="42" cy="26" r="6" fill="#fff" stroke="#000" stroke-width="3"/><path d="M12 26h12l6-12h10l4 12" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="6" width="16" height="13" rx="2" fill="#FF4D3D" stroke="#000" stroke-width="3"/><path d="M34 8l6 0" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>
-      <div class="stop" data-i="0"><div class="dot">1</div>Order placed</div>
-      <div class="stop" data-i="1"><div class="dot">2</div>Restaurant confirms</div>
-      <div class="stop" data-i="2"><div class="dot">3</div>Preparing</div>
-      <div class="stop" data-i="3"><div class="dot">4</div>Cooking</div>
-      <div class="stop" data-i="4"><div class="dot">5</div>Out for delivery</div>
-    </div>
-    <div class="status"><span id="statusText">Waiting for your order</span><span class="pill" id="statusPill">Not placed</span></div>
-    <p class="sr" id="live" aria-live="polite" style="position:absolute;left:-9999px"></p>
-  </section>
+<section class="band stage"><div class="in">
+<div class="ph" id="ph"></div>
+<div class="g live"><div>
+<div class="kt"><b>KV cache</b><span id="kn"></span></div><div class="kv" id="kv" role="img" aria-label="KV cache: one column per token, one row per layer"></div>
+<div class="key"><span><i style="background:var(--white)"></i>prompt token, stored</span><span><i style="background:var(--red)"></i>answer token, stored</span><span><i style="background:var(--sun)"></i>being computed now</span></div>
+<div class="ans"><small>Streamed answer</small><span id="ans"></span></div></div>
+<div class="pan"><h3 id="pt"></h3><p id="px" aria-live="polite"></p><div class="det" id="det"></div><div class="iv"><b>Say it in an interview</b><span id="iv"></span></div><div class="r go"><button class="ent" id="pl">Press Enter</button><button id="nx">Next step</button><button id="rs">Restart</button></div></div></div>
+<div class="met"><div><b id="m1"></b><span>prompt tokens</span></div><div><b id="m2"></b><span>time to first token</span></div><div><b id="m5"></b><span>time per output token</span></div><div><b id="m3"></b><span>output tokens</span></div><div><b id="m4"></b><span>tokens computed so far</span></div></div>
+<div class="ctl"><div><label for="t" id="tl"></label><input type="range" id="t" min="0" max="15" value="8"><p>Low picks the top token. High spreads the choice out.</p></div><div><button id="hi" aria-pressed="false">Add long chat history</button><p>Tap to add 1,200 tokens to the prompt. Watch the time to first token.</p></div><div><button id="ca" aria-pressed="false">Turn KV cache off</button><p>Tap to turn it off. Every step must then compute all earlier tokens again.</p></div></div>
+<p class="sm" style="margin-top:26px">One column is one token and one row is one layer. This shows 8 layers, while real models have dozens. The model, probabilities, token IDs and timings here are small samples for learning.</p>
+</div></section>
 
-  <section class="card step" id="s0">
-    <h2>1. Your question leaves your phone</h2>
-    <p class="what">The app packs your message into a request and sends it to the AI company's server. The model has no memory between calls, so the app sends the chat so far every time.</p>
-    <pre id="req">{ "messages": [ ... ] }</pre>
-    <div class="say"><b>Say it in an interview</b>“Each request is a stateless API call. The client sends the conversation history every time.”</div>
-  </section>
+<section class="band"><div class="in g e"><div><h2>Type anything and see its tokens</h2><p>The model never reads letters or words. A tokenizer splits text into tokens and turns each one into an ID.</p><p class="mut sm">This uses simple rules to imitate a tokenizer, so counts are close, not exact. Hindi and Hinglish usually need more tokens than English, so they cost more and fill the context faster.</p></div>
+<div><label for="tx">Your text</label><input type="text" id="tx" maxlength="140" value="Regulatory documents ka summary banao" spellcheck="false" autocomplete="off"><div style="display:flex;align-items:baseline;gap:14px;margin:12px 0"><span class="big" id="tc"></span><span>tokens</span></div><div class="chips" id="tk"></div></div></div></section>
 
-  <section class="card step" id="s1">
-    <h2>2. The restaurant checks your order</h2>
-    <p class="what">Before any cooking starts, the server checks who you are, how many orders you've sent, and whether the request is safe.</p>
-    <div class="checks" id="checks"></div>
-    <div class="say"><b>Say it in an interview</b>“Before the model runs, the API layer handles authentication, rate limiting and safety checks.”</div>
-  </section>
+<section class="band" style="padding-top:0"><div class="in"><h2>Prefill and decode are two different jobs</h2><div class="duo"><div class="p"><h3>Prefill</h3><dl><dt>What it does</dt><dd>Reads the whole prompt and fills the KV cache</dd><dt>How</dt><dd>All prompt tokens in parallel, once</dd><dt>What you feel</dt><dd>The wait before the first word</dd><dt>Metric</dt><dd>TTFT, time to first token</dd><dt>Bottleneck</dt><dd>Compute-bound: limited by GPU maths speed</dd><dt>Slower when</dt><dd>The prompt is long</dd></dl></div><div class="d"><h3>Decode</h3><dl><dt>What it does</dt><dd>Generates the answer</dd><dt>How</dt><dd>One token at a time, in a loop</dd><dt>What you feel</dt><dd>The speed of words appearing</dd><dt>Metric</dt><dd>TPOT, time per output token</dd><dt>Bottleneck</dt><dd>Memory-bound: limited by GPU memory bandwidth</dd><dt>Slower when</dt><dd>The answer is long</dd></dl></div></div></div></section>
 
-  <section class="card step" id="s2">
-    <h2>3. The kitchen gets the ingredients ready</h2>
-    <p class="what">A tokenizer cuts your text into pieces called tokens. Then the model reads all of them at once and saves notes in a KV cache. This is called prefill.</p>
-    <div class="tokens" id="tokens" aria-label="Your question as tokens"></div>
-    <p style="margin:16px 0 0"><span class="count" id="tokCount">0</span> <span style="font-weight:600">tokens in your question</span></p>
-    <p class="note">This page imitates a real tokenizer with simple rules, so counts are close, not exact. Real tokenizers learn their pieces from data, and they usually split Hindi and Hinglish into more pieces than English.</p>
-    <div class="say"><b>Say it in an interview</b>“During prefill, the model processes the full prompt in parallel and builds the KV cache.”</div>
-  </section>
+<section class="band calc"><div class="in g e"><div><h2>The KV cache eats GPU memory</h2><p>Every token of every active user stays in GPU memory while the answer is generated. Often this limit, not compute, decides how many users one GPU can serve.</p><p class="sm">Example: Llama 3 8B, 16-bit. 32 layers, 8 KV heads, 128 dimensions per head.<br><code>2 x 32 x 8 x 128 x 2 bytes = 128 KB per token</code></p><p class="sm">The 2 at the start is for one key and one value.</p></div>
+<div><label for="cx" id="cl"></label><input type="range" id="cx" min="0" max="7" value="3"><label for="us" id="ul"></label><input type="range" id="us" min="1" max="100" value="20"><div class="big" id="gb" style="margin-top:14px"></div><div class="gpu" id="gu" aria-hidden="true"></div><p id="gt" aria-live="polite"></p></div></div></section>
 
-  <section class="card step" id="s3">
-    <h2>4. It cooks one bite at a time</h2>
-    <p class="what">At every step the model scores the possible next pieces, picks one, adds it, and goes again. Watch it choose.</p>
-    <p style="margin:0;font-weight:800" id="stepLabel">Next piece options</p>
-    <div class="bars" id="bars"></div>
-    <p class="note">A toy model with a tiny vocabulary, built for this page. Real models score tens of thousands of possible tokens at every step.</p>
-    <div class="say"><b>Say it in an interview</b>“Generation is autoregressive: the model produces one token at a time, each based on everything before it.”</div>
-  </section>
+<section class="band"><div class="in"><h2>How companies serve it faster</h2><div class="fix" id="fx"></div></div></section>
 
-  <section class="card step" id="s4">
-    <h2>5. Each word is sent the moment it's ready</h2>
-    <p class="what">Pieces stream to your screen as they are made. That's why answers appear word by word.</p>
-    <div class="chat" aria-live="polite"><div class="you" id="youMsg">…</div><div id="ans"></div></div>
-    <div class="meters">
-      <span class="meter">Time to first token: <b id="ttft">–</b></span>
-      <span class="meter">Tokens generated: <b id="outTok">–</b></span>
-    </div>
-    <p class="note">Times on this page are slowed down so you can see each step. Real ones are a fraction of a second.</p>
-    <div class="say"><b>Say it in an interview</b>“Responses are streamed token by token. Time to first token is mostly the prefill step.”</div>
-  </section>
+<section class="band" style="padding-top:0"><div class="in"><h2>The words to use</h2><dl class="words" id="wo"></dl></div></section>
 
-  <section class="finale" id="finale" hidden>
-    <h2>Delivered. Your question became <span class="big" id="finalCount">0</span> tokens.</h2>
-    <p>Now press “Order again” with the same question. Did you get the same answer?</p>
-    <div class="row"><button type="button" id="again">Order again</button></div>
-    <p id="diff" style="margin:14px 0 0;font-weight:600" aria-live="polite"></p>
-    <details>
-      <summary>Why did the answer change? (Spoiler: it's the quiz on my post)</summary>
-      <p style="margin:10px 0 0">The model doesn't always pick the top option. A setting called <b>temperature</b> adds a little randomness to each pick, like rolling weighted dice. Low temperature: safer and more repeatable. High: more varied. It did not learn from your first question; its weights never change during a chat.</p>
-    </details>
-  </section>
+<section class="band say"><div class="in"><h2>“What happens when a user sends a prompt?”</h2><ol>
+<li>The client sends a stateless API request with the full message history. The server checks authentication, rate limits and safety.</li>
+<li>A chat template joins the system prompt and messages, and the tokenizer turns the text into token IDs.</li>
+<li>In prefill, the model processes all prompt tokens in parallel and stores their keys and values in the KV cache.</li>
+<li>In decode, it generates autoregressively. The logits go through softmax with temperature, one token is sampled with top-p or top-k, and it is appended to the sequence.</li>
+<li>Tokens are streamed until a stop token. I monitor TTFT for prefill and TPOT for decode, and use continuous batching and prefix caching to scale.</li></ol></div></section>
 
-  <footer>Made by <a href="https://www.linkedin.com/in/sachin-rana-da/">Sachin Rana</a> · <a href="./">More explainers</a>. The toy tokenizer and toy model on this page are simplified for learning.</footer>
-</div>
+<section class="band"><div class="in"><h2>Practise these out loud</h2><div id="qa" style="margin-top:26px"></div><p class="sm mut" id="src" style="margin-top:28px"></p></div></section>
 
-<script>
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const wait=ms=>new Promise(r=>setTimeout(r,reduce.matches?0:ms));
-const $=id=>document.getElementById(id);
-const COLORS=['#FFD23F','#4D9DFF','#2EC4A0','#FFB3A7','#C9B6FF','#FFF3C4'];
-let running=false,lastAnswer=null,lastQ=null;
-
-function tokenize(text){
-  const raw=text.match(/\s?[A-Za-z\u00C0-\u024F]+|\s?\d{1,3}|\s?[^\sA-Za-z\d]|\s+/g)||[];
-  const out=[];
-  for(const t of raw){
-    const lead=t.startsWith(' ')?' ':'';const w=t.trim();
-    if(/^[A-Za-z\u00C0-\u024F]+$/.test(w)&&w.length>6){
-      let first=true;for(let i=0;i<w.length;i+=4){out.push((first?lead:'')+w.slice(i,i+4));first=false;}
-    } else out.push(t);
-  }
-  return out;
-}
-const SLOTS=[
- ["Start","Begin","First,"],[" with"," by learning"," by practising"],[" Python"," coding"," the basics"],
- [", then"," and then",". Next,"],[" learn how"," understand how"," study how"],[" LLMs"," transformers"," AI models"],
- [" work."," think."," predict words."],[" Build"," Make"," Ship"],[" one real"," a small"," a useful"],
- [" project"," app"," demo"],[" and share"," and post"," then share"],[" it."," it publicly."," what you learned."]];
-const LOGITS=[2.0,1.2,0.6], TEMP=0.8;
-function probs(){const e=LOGITS.map(l=>Math.exp(l/TEMP));const s=e.reduce((a,b)=>a+b);return e.map(x=>x/s);}
-function sample(p){let r=Math.random(),c=0;for(let i=0;i<p.length;i++){c+=p[i];if(r<c)return i;}return p.length-1;}
-
-function setStop(i,state){
-  document.querySelectorAll('.stop').forEach((s,k)=>{s.classList.toggle('done',k<i||state==='all');s.classList.toggle('now',k===i&&state!=='all');s.removeAttribute('aria-current');if(k===i&&state!=='all')s.setAttribute('aria-current','step');});
-  const pct=state==='all'?80:Math.min(i,4)*20;
-  $('fill').style.width=pct+'%';$('scoot').style.left=(10+(state==='all'?80:i*20))+'%';
-  document.querySelectorAll('.step').forEach((s,k)=>s.classList.toggle('on',k<=i||state==='all'));
-}
-function status(t,pill,ok){$('statusText').textContent=t;$('statusPill').textContent=pill;$('statusPill').classList.toggle('ok',!!ok);$('live').textContent=t;}
-function focusStep(i){const el=$('s'+i);if(el&&!reduce.matches)el.scrollIntoView({block:'nearest',behavior:'smooth'});}
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-
-async function run(){
-  if(running)return;running=true;$('go').disabled=true;$('again').disabled=true;
-  const q=$('q').value.trim()||'AI engineer kaise bane?';
-  $('finale').hidden=true;$('tokens').innerHTML='';$('bars').innerHTML='';$('ans').innerHTML='';$('checks').innerHTML='';
-  $('ttft').textContent='–';$('outTok').textContent='–';$('tokCount').textContent='0';
-  // 1
-  setStop(0);status('Order placed. Sending your question…','Sending');focusStep(0);
-  $('req').textContent=JSON.stringify({model:"a-large-language-model",messages:[{role:"system",content:"You are a helpful assistant."},{role:"user",content:q}],stream:true},null,2);
-  await wait(1400);
-  // 2
-  setStop(1);status('The restaurant is checking your order…','Checking');focusStep(1);
-  const checks=[['Who are you?','API key is valid'],['Too many orders?','Rate limit: 1 of 60 this minute'],['Is it safe?','Safety check passed']];
-  for(const [a,b] of checks){const p=document.createElement('p');p.innerHTML='<svg class="tick" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#2EC4A0" stroke="#000" stroke-width="3"/><path d="M9 15l4 4 8-8" stroke="#000" stroke-width="3" fill="none"/></svg><span><b>'+a+'</b> '+b+'</span>';$('checks').append(p);await wait(550);}
-  await wait(300);
-  // 3
-  setStop(2);status('Preparing: cutting your question into tokens…','Preparing');focusStep(2);
-  const toks=tokenize(q);
-  for(let i=0;i<toks.length;i++){const s=document.createElement('span');s.className='tok';s.style.background=COLORS[i%COLORS.length];s.textContent=toks[i].replace(/ /g,'·');$('tokens').append(s);$('tokCount').textContent=i+1;await wait(Math.max(40,500/toks.length));}
-  await wait(700);
-  // 4 + 5 interleaved
-  setStop(3);status('Cooking your answer, one piece at a time…','Cooking');focusStep(3);
-  $('youMsg').textContent=q;
-  const p=probs();const chosen=[];const t0=performance.now();let first=true;
-  for(let s=0;s<SLOTS.length;s++){
-    const k=sample(p);chosen.push(k);
-    $('stepLabel').textContent='Piece '+(s+1)+' of '+SLOTS.length+': options';
-    $('bars').innerHTML=SLOTS[s].map((t,i)=>'<div class="bar'+(i===k?' pick':'')+'"><span>'+esc(t.trim())+(i===k?' ✓':'')+'</span><div class="w"><span style="width:'+Math.round(p[i]*100)+'%"></span></div><span class="p">'+Math.round(p[i]*100)+'%</span></div>').join('');
-    await wait(s<2?700:330);
-    if(first){$('ttft').textContent=((performance.now()-t0)/1000).toFixed(1)+' s (slowed)';first=false;setStop(4);status('Out for delivery: streaming to your screen…','On the way');}
-    const caret=$('ans').querySelector('.caret');if(caret)caret.remove();
-    $('ans').insertAdjacentHTML('beforeend',esc(SLOTS[s][k])+'<span class="caret" aria-hidden="true"></span>');
-    $('outTok').textContent=s+1;
-  }
-  const c=$('ans').querySelector('.caret');if(c)c.remove();
-  setStop(4,'all');status('Delivered!','Delivered',true);
-  $('finalCount').textContent=toks.length;
-  const ans=chosen.join(',');
-  if(lastQ===q&&lastAnswer!==null){$('diff').textContent=ans===lastAnswer?'Same answer this time. Try once more!':'Different answer, same question. Why? That\'s my quiz question.';}
-  else $('diff').textContent='';
-  lastAnswer=ans;lastQ=q;
-  $('finale').hidden=false;if(!reduce.matches)$('finale').scrollIntoView({block:'nearest',behavior:'smooth'});
-  running=false;$('go').disabled=false;$('again').disabled=false;
-}
-$('orderForm').addEventListener('submit',e=>{e.preventDefault();run();});
-$('again').addEventListener('click',()=>{if(!reduce.matches)window.scrollTo({top:$('orderForm').offsetTop,behavior:'smooth'});run();});
-document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{$('q').value=b.dataset.q;$('q').focus();}));
-</script>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QS=[['What does RAG do?',[['RAG','It'],[' retrieves',' finds',' fetches'],[' relevant',' useful',' matching'],[' documents',' chunks',' text'],[' and',' then'],[' gives',' passes',' sends'],[' that',' the'],[' context',' evidence',' text'],[' to'],[' the',' your'],[' LLM',' model'],[' before',' so'],[' it answers',' it replies'],['.','!']]],
+['AI engineer kaise bane?',[['Pehle','Abhi','Aaj'],[' Python',' coding',' basics'],[' seekho',' padho'],[',',' aur'],[' phir',' fir'],[' LLMs',' RAG',' transformers'],[' samjho',' padho'],[' aur',','],[' ek'],[' real',' chhota',' useful'],[' project',' app',' demo'],[' banao',' likho'],['.','!']]],
+['Why is the sky blue?',[['Sunlight','Light'],[' hits',' enters',' meets'],[' the',' our'],[' atmosphere',' air'],[' and',', and'],[' blue',' its blue'],[' light',' part'],[' scatters',' spreads'],[' the most',' strongly',' more'],['.','!']]]];
+const SYS='You are a helpful assistant.';
+const tok=t=>{const o=[];for(const x of t.match(/\s?[A-Za-z\u00C0-\u024F]+|\s?[\u0900-\u097F]+|\s?\d{1,3}|\s?[^\sA-Za-z\d]|\s+/g)||[]){const l=x.startsWith(' ')?' ':'',w=x.trim(),n=/[\u0900-\u097F]/.test(w)?2:4,m=/[\u0900-\u097F]/.test(w)?3:9;if(w.length>m){for(let i=0;i<w.length;i+=n)o.push((i?'':l)+w.slice(i,i+n))}else o.push(x)}return o};
+const id=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))%99991;return 100+h};
+let qi=0,hist=0,cache=1,T=.8,at=0,ch=[],timer=0,prev=[null,null,null],same='';
+const P=()=>[...tok(SYS),...tok(QS[qi][0])],HC=20,prompt=()=>P().length+(hist?1200:0),ttft=()=>120+Math.round(prompt()*.4);
+const lg=(q,s,i)=>[2.1,1.25,.55][i]+((id(QS[q][1][s][i])%7)/10-.3);
+const probs=s=>{const l=QS[qi][1][s].map((_,i)=>lg(qi,s,i));if(T===0){const m=l.indexOf(Math.max(...l));return l.map((_,i)=>i===m?1:0)}const e=l.map(x=>Math.exp(x/T)),z=e.reduce((a,b)=>a+b);return e.map(x=>x/z)};
+const pick=s=>{const p=probs(s);let r=Math.random();for(let i=0;i<p.length;i++){r-=p[i];if(r<=0)return i}return 0};
+const IV=['The API is stateless. The model holds no session between calls.','The gateway handles authentication, rate limiting and safety checks before inference starts.','The chat template serialises roles into the special tokens the model was trained on.','A subword tokenizer such as BPE maps text to token IDs, which index the embedding table.','Prefill is compute-bound. It runs the prompt in parallel and dominates time to first token.','The final layer outputs logits. Softmax with temperature turns them into probabilities, then top-p or top-k sampling picks one.','Decode is autoregressive and memory-bandwidth-bound. I track it as time per output token, or TPOT.','Without a KV cache, each step recomputes attention for the full sequence, so TPOT grows with length.','Generation ends on a stop token or max tokens. Tokens are detokenized and streamed, often over server-sent events.'];
+const D0=5,N=()=>QS[qi][1].length,END=()=>D0+N();
+const PH=['Request','Tokenize','Prefill','Decode','Done'],phase=()=>at<3?0:at===3?1:at===4?2:at<END()?3:4;
+const chips=(a,u)=>`<div class="chips">${a.map((t,i)=>`<span class="${i>=u?'u':''}">${esc(t.replace(/ /g,'·'))}<small>${id(t)}</small></span>`).join('')}</div>`;
+const bars=s=>{const p=probs(s);return`<div class="pb">${QS[qi][1][s].map((t,i)=>`<div class="${ch[s]===i?'ch':''}"><span>${esc(t.trim())}</span><s><u style="transform:scaleX(${p[i]})"></u></s><em>${Math.round(p[i]*100)}%</em></div>`).join('')}</div>`};
+function view(){const u=tok(SYS).length,p=P(),s=at-D0,h=hist?'\n{ "role": "...", "content": "40 earlier messages" },':'';
+if(at===0)return['Ready','Your question is still only on your device. Press Enter to send it.',`<pre>${esc(QS[qi][0])}</pre>`];
+if(at===1)return['The app sends a request','The API is stateless, so the app sends the system prompt and the whole chat every time. The server checks the API key, rate limit and safety.',`<pre>${esc(`{ "role": "system", "content": "${SYS}" },${h}\n{ "role": "user", "content": "${QS[qi][0]}" }`)}</pre>`];
+if(at===2)return['A chat template joins it up','The messages become one long text with role markers. This is what the model really receives.',`<pre>${esc(`<system>${SYS}</system>\n${hist?'<user>...</user><assistant>...</assistant>\n':''}<user>${QS[qi][0]}</user>\n<assistant>`)}</pre>`];
+if(at===3)return['The tokenizer makes token IDs',`The text is split into tokens, and each gets an ID. Your question is in yellow.${hist?' The chat history adds 1,200 more.':''}`,chips(p,u)];
+if(at===4)return['Prefill reads the whole prompt',`All ${prompt().toLocaleString()} prompt tokens are processed in parallel, layer by layer. ${cache?'Each layer stores a key and a value for every token. That is the KV cache.':'With the cache off, the keys and values are thrown away.'}`,`<p><b>Time to first token</b> is mostly this step. Here it is about ${ttft()} ms.</p>`];
+if(at<END())return[`Decode: output token ${s+1}`,s===0?`The model gives every token in its vocabulary a score, called a logit. Temperature ${T.toFixed(1)} shapes the probabilities, then one token is sampled.`:cache?'Only the newest token is computed. It attends to all earlier tokens through their cached keys and values.':`The cache is off, so all ${(prompt()+s).toLocaleString()} tokens are computed again for this one token.`,bars(s)];
+return['An end token stops the loop',`${N()} tokens were generated and streamed one by one. ${same}`,`<p>Restart with the same question. Sampling can pick different tokens, so the answer can change, although the model’s weights did not.</p>`]}
+const work=()=>{if(at<4)return 0;const p=prompt(),n=Math.min(N(),Math.max(0,at-D0+1));if(at===4)return p;return cache?p+Math.max(0,n-1):Array.from({length:n},(_,i)=>p+i).reduce((a,b)=>a+b,0)};
+function draw(){const p=P().length,h=hist?HC:0,pc=p+h,cols=pc+N(),s=at>=END()?N():at-D0,u=tok(SYS).length;
+$('ph').innerHTML=PH.map((x,i)=>`<span class="${i===phase()?'on':i<phase()?'was':''}">${x}</span>`).join('');
+$('kv').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;let o='';for(let l=0;l<8;l++)for(let c=0;c<cols;c++){let k='';const isH=c>=u&&c<u+h,b=c<pc?(isH?'h':'k'):'a',done=at>=4&&(c<pc||c-pc<s);if(at===4&&c<pc)k=cache?b+' now':'re';else if(done){if(cache)k=b+(at<END()&&s>0&&c===pc+s-1?' now':'');else if(at<END())k='re'}o+=`<i class="${k}" style="--d:${l}"></i>`}$('kv').innerHTML=o;
+const inC=cache&&at>=4?prompt()+Math.max(0,Math.min(s,N())):0;$('kn').textContent=cache?`${inC.toLocaleString()} tokens stored`:'off, nothing stored';
+const n=at<D0?0:Math.min(N(),at-D0+1),a=ch.slice(0,n).map((i,k)=>QS[qi][1][k][i]);$('ans').innerHTML=a.map((t,i)=>i===a.length-1&&at<END()?`${t.startsWith(' ')?' ':''}<span class="last">${esc(t.trim())}</span>`:esc(t)).join('');
+const v=view();$('pt').textContent=v[0];$('px').textContent=v[1];$('det').innerHTML=v[2];
+$('m1').textContent=prompt().toLocaleString();$('m2').innerHTML=at>=4?ttft()+'<small>ms</small>':'–';$('m3').textContent=n;$('m5').innerHTML=at>=D0?(cache?20:20+Math.round((prompt()+Math.min(s,N()))*.4))+'<small>ms</small>':'–';$('iv').textContent='“'+IV[at<D0?at:at<END()?(at===D0?5:cache?6:7):8]+'”';$('m4').textContent=work().toLocaleString();
+$('tl').textContent=`Temperature ${T.toFixed(1)}`;$('hi').setAttribute('aria-pressed',!!hist);$('hi').textContent=hist?'Long chat history: on':'Long chat history: off';$('ca').setAttribute('aria-pressed',!cache);$('ca').textContent=cache?'KV cache: on':'KV cache: off';
+$('nx').disabled=at>=END();$('pl').textContent=timer?'Pause':at===0?'Press Enter':at>=END()?'Ask again':'Play'}
+const step=()=>{if(at>=END())return;at++;if(at>=D0&&at<END())ch[at-D0]=pick(at-D0);if(at===END()){const a=ch.join();same=prev[qi]===null?'':prev[qi]===a?'Same answer as last time.':'Different answer from last time.';prev[qi]=a}};
+const stop=()=>{clearTimeout(timer);timer=0},loop=()=>{step();if(at>=END()){stop();draw();return}timer=setTimeout(loop,at<4?2600:at===4?3200:at===D0?2400:850);draw()},reset=()=>{stop();at=0;ch=[];same='';draw()};
+$('pl').onclick=()=>{if(timer){stop();draw();return}if(at>=END()){at=0;ch=[];same=''}loop()};$('nx').onclick=()=>{stop();step();draw()};$('rs').onclick=reset;
+$('qs').innerHTML=QS.map((q,i)=>`<button aria-pressed="${!i}">${q[0]}</button>`).join('');[...$('qs').children].forEach((b,i)=>b.onclick=()=>{qi=i;[...$('qs').children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));reset();document.querySelector('.stage').scrollIntoView({behavior:still?'auto':'smooth'})});
+$('t').oninput=()=>{T=$('t').value/10;$('tl').textContent=`Temperature ${T.toFixed(1)}`;if(at>=D0&&at<END())$('det').innerHTML=bars(at-D0)};$('hi').onclick=()=>{hist=hist?0:1;draw()};$('ca').onclick=()=>{cache=cache?0:1;draw()};
+const type=()=>{const a=tok($('tx').value);$('tc').textContent=a.length;$('tk').innerHTML=a.map(t=>`<span>${esc(t.replace(/ /g,'·'))}<small>${id(t)}</small></span>`).join('')};$('tx').oninput=type;type();
+$('wo').innerHTML=[['Inference','Running a trained model to get an output. The weights do not change.'],['Chat template','The format that joins system, user and assistant messages into one text.'],['BPE tokenizer','Byte-pair encoding. It splits text into common subword pieces.'],['Context window','The most tokens the model can handle at once, input and output together.'],['Self-attention','Each token uses queries, keys and values to pull information from earlier tokens.'],['KV cache','Stored keys and values of earlier tokens, so they are not computed again.'],['Logits','Raw scores for every token in the vocabulary, before softmax.'],['Top-p sampling','Pick only from the smallest set of tokens whose probabilities add up to p.'],['Autoregressive','Each new token depends on all the tokens before it.'],['TTFT and TPOT','Time to first token and time per output token. Together they describe latency.'],['Throughput','Total tokens per second across all users. It often trades off against latency.'],['P95 latency','95% of requests are faster than this. Averages hide the slow ones.']].map(w=>`<div><dt>${w[0]}</dt><dd>${w[1]}</dd></div>`).join('');
+$('qa').innerHTML=[['You ask the same question twice and get two different answers. Why?','The model outputs probabilities, and one token is sampled at each step. With temperature above 0, a different token can be picked, and every later token depends on it. The weights did not change. Even at temperature 0, small numerical differences can sometimes change the output.'],['Why is a long prompt slow to start?','Prefill has to process every prompt token before the first output token, so time to first token grows with prompt length. Shorter context or prompt caching reduces it.'],['What does the KV cache store, and what does it cost?','For each layer, it stores the key and value vectors of every token so far. It saves repeated computation in decode, but uses GPU memory that grows with context length and with the number of users.'],['KV cache or prompt caching: what is the difference?','The KV cache is used within one request, during decode. Prompt caching keeps the prefill result of a shared prefix and reuses it across requests, so repeated system prompts are cheaper and faster.'],['Users say the app is slow. How do you debug it?','I would split latency into TTFT and TPOT, and look at P95. High TTFT points to queueing or long prompts, so I would trim context, use prefix caching or add capacity. High TPOT points to decode, so I would look at batch size, quantization or speculative decoding. If both are fine but it still feels slow, the answers may be too long.'],['Why is decode slower per token than prefill?','Prefill processes many tokens in parallel, so the GPU stays busy. Decode produces one token per sequence per step, but still has to read all the weights and the KV cache from memory, so memory bandwidth is the limit.'],['Why stream the answer?','Total time is about the same, but the user starts reading after the first token instead of waiting for the last one. The app feels faster.'],['Does the model remember my last message?','Not by itself. The app sends earlier messages again with each request. If the app leaves them out, the model does not know about them.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+$('fx').innerHTML=[['Continuous batching','The GPU waits for the slowest answer in a batch','Requests join and leave the batch at every decode step','Throughput'],['Prefix caching','The same system prompt is prefilled again and again','Reuse the KV cache of a shared prefix across requests','TTFT, cost'],['PagedAttention','Reserved KV memory sits empty','Store the KV cache in small pages, allocated when needed','Users per GPU'],['Grouped-query attention','Every attention head keeps its own keys and values','Groups of heads share one set, so the cache is smaller','Memory'],['Quantization','16-bit weights are big and slow to move','Use 8-bit or 4-bit weights, then check quality with evals','Memory, TPOT'],['Speculative decoding','One token per step is slow','A small draft model proposes tokens and the big model verifies them together','TPOT']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p><p><b>${x[2]}</b></p><p class="mut">${x[3]}</p></div>`).join('');
+const CX=[1,2,4,8,16,32,64,128],calc=()=>{const c=CX[$('cx').value],u=+$('us').value,g=c*u/8,w=16,tot=g+w,o=tot>80;$('cl').textContent=`Context per user: ${c}K tokens`;$('ul').textContent=`Active users: ${u}`;$('gb').innerHTML=`${g>=10?Math.round(g):g.toFixed(1)} <span>GB of KV cache</span>`;$('gu').className='gpu'+(o?' over':'');$('gu').innerHTML=Array.from({length:80},(_,i)=>`<i class="${i<tot?'f':''}"></i>`).join('');$('gt').textContent=o?`With about 16 GB of weights, this does not fit on one 80 GB GPU. Requests must queue, or you shrink the cache.`:`Plus about 16 GB of weights: ${Math.round(tot)} of 80 GB on one GPU. Each square is 1 GB.`};$('cx').oninput=$('us').oninput=calc;calc();
+$('src').innerHTML='Sources: <a href="https://arxiv.org/abs/2309.06180">PagedAttention and vLLM paper</a>, <a href="https://arxiv.org/abs/2211.17192">speculative decoding paper</a>, <a href="https://arxiv.org/abs/2305.13245">grouped-query attention paper</a>. The next step is prompt caching, in <a href="https://sachinanm.github.io/ai-explained/rag-token-cost.html">Where the money goes in one RAG question</a>.';
+draw();
+}</script>
 </body>
 </html>
