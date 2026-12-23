@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Watch a real HNSW search run step by step over 300 chunks, then learn the words to explain it in an interview.">
+<title>How HNSW finds the nearest chunks</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9f0f0);--mut:light-dark(#4d5a5e,#a3b5b7);--rule:light-dark(#d3dadb,#2b3a3d);--teal:light-dark(#0b5d63,#5fc3c8);--on:light-dark(#fff,#08191b);--soft:light-dark(#e3f0f0,#15292c);--edge:light-dark(#b5d2d3,#28484b);--dot:light-dark(#7fa9ab,#4b7376);--hot:light-dark(#c2371f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1160px;margin:auto}
+.top{background:#0b5d63;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem);padding-bottom:28px}
+h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(26px,3.2vw,36px)}
+p{margin:10px 0;max-width:68ch}.mut{color:var(--mut)}.sm{font-size:14px}
+section.band+section.band{border-top:1px solid var(--rule)}
+.g{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.g{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:48px}.g.r{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+button{font:600 15px/1.3 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--teal);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true],button.p{background:var(--teal);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0;display:block}label{font-weight:600}
+svg{display:block;width:100%;touch-action:manipulation}svg text{font:600 14px Inter,sans-serif;fill:var(--ink)}
+.now{background:var(--bg);border-top:2px solid var(--teal);padding:12px 0;min-height:172px}
+@media(max-width:859px){.g.live{display:block}.live>div:last-child{display:contents}.now{position:sticky;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2}}
+.now .big{font-size:24px}.now p{margin:6px 0}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.st b{display:block;font:400 34px/1.1 "Libre Caslon Text",Georgia,serif;color:var(--teal)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px;margin-top:6px}.cells i{aspect-ratio:1;border-radius:3px;background:var(--rule)}.cells i.a{background:var(--dot)}.cells i.b{background:var(--teal)}.cells i.c{background:var(--hot)}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.cnt b{display:block;font:400 32px/1.1 "Libre Caslon Text",Georgia,serif}
+code{font-size:.92em;overflow-wrap:anywhere}
+dl{display:grid;gap:22px 48px;margin:24px 0 0}@media(min-width:760px){dl{grid-template-columns:1fr 1fr}}dt{font-weight:700;font-size:17px;color:var(--teal)}dd{margin:4px 0 0}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}td,th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.say{background:var(--soft)}.say ol{margin:20px 0 0;padding-left:1.3em;max-width:72ch;font-size:18px}.say li{margin-bottom:12px}
+details{border-bottom:1px solid var(--rule)}summary{cursor:pointer;font-weight:600;font-size:17px;padding:16px 0}details p{margin:0 0 16px}
+a{color:var(--teal)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:6.5em minmax(0,1fr)}.stack td::before{content:attr(data-l);color:var(--mut)}}
+.nav{color:#cfe6e6;font-size:14px;display:inline-block;padding:10px 0}</style>
+</head>
+<body>
+
+<header class="band top"><div class="in"><a class="nav" href="index.html">← AI Explained</a><h1>How HNSW finds the nearest chunks</h1>
+<p>HNSW is a graph index for approximate nearest neighbour search. This is a real one, running in your browser on 300 chunks. Press Play and follow the query.</p></div></header>
+
+<section class="band" style="padding-top:24px"><div class="in g live">
+<div><div class="row" id="qs"></div><svg id="v" role="img" aria-label="Three graph layers. Layer 2 has the fewest nodes and layer 0 has all 300."></svg>
+<p class="sm mut">Tap anywhere in layer 0 to move the query. Real embeddings have hundreds of dimensions, for example 1,536. They are drawn in 2 here, so distance on the map stands in for cosine distance. The topics are samples.</p></div>
+<div><div class="now" aria-live="polite"><div class="big" id="nt"></div><p id="nx"></p><div class="row" style="margin-bottom:0"><button class="p" id="pl">Play</button><button id="sp">Next step</button><button id="rs">Restart</button></div></div>
+<div class="st"><div><b id="dc"></b><span class="sm">distances computed. A full scan needs 300.</span></div><div><b id="rc"></b><span class="sm" id="rt"></span></div></div>
+<label for="ef" id="el"></label><input type="range" id="ef" min="3" max="40" value="8"><p class="sm mut" style="margin-top:0">Size of the candidate list in layer 0. Higher gives better recall and a slower search.</p>
+<label for="m" id="ml"></label><input type="range" id="m" min="2" max="8" value="4"><p class="sm mut" style="margin-top:0">Links per node. Layer 0 allows twice as many. More links use more memory and usually give better recall. Qdrant’s default is 16, but fewer are easier to see.</p></div>
+</div></section>
+
+<section class="band"><div class="in g r"><div>
+<h2>How 300 chunks are split into layers</h2>
+<p>Every chunk is stored in layer 0. For each one, the index also draws a random number that sets its top layer. With m = 16, about 1 in 16 reaches layer 1, and about 1 in 16 of those reaches layer 2.</p>
+<p>A chunk in layer 2 is the same node in layers 1 and 0. Nothing is summarised or grouped.</p>
+<p><b>The layer is random. The links are not.</b> In each layer, a node links to its near neighbours there.</p>
+<p class="mut sm">Level = floor(−ln(random) ÷ ln(m))</p>
+</div><div><div class="row" style="margin-top:0"><button class="p" id="i1">Insert one chunk</button><button id="ia">Insert all 300</button><button id="ir">Clear</button></div><p id="it" aria-live="polite" style="min-height:3.2em"></p><div class="cnt" id="ic"></div><div class="cells" id="ig"></div></div></div></section>
+
+<section class="band"><div class="in"><h2>The words to use</h2><dl id="vo"></dl></div></section>
+
+<section class="band"><div class="in"><h2>When to use which index</h2>
+<table class="stack"><thead><tr><th>Index</th><th>How it searches</th><th>Good for</th><th>Trade-off</th></tr></thead><tbody id="tb"></tbody></table>
+<p style="margin-top:20px"><b>Does Qdrant always use HNSW? No.</b> It builds the graph only when a segment passes <code>indexing_threshold</code>. Its sample config uses 10,000 KB, which is about 1,700 vectors of 1,536 dimensions. With only 300 chunks it would normally do a full scan. To check, compare <code>indexed_vectors_count</code> with <code>points_count</code> in the collection info.</p></div></section>
+
+<section class="band say"><div class="in"><h2>“Explain HNSW.”</h2><ol>
+<li>HNSW stands for Hierarchical Navigable Small World. It is a graph-based index for approximate nearest neighbour search.</li>
+<li>Each vector is a node, linked to its near neighbours. Layer 0 holds every node, and each higher layer holds a smaller random subset.</li>
+<li>A query starts at the entry point in the top layer. It does a greedy search: it moves to the neighbour closest to the query until no neighbour is closer. Then it goes down a layer and continues from the same node.</li>
+<li>In layer 0 it keeps a candidate list of size ef and returns the top k.</li>
+<li>So it computes far fewer distances than a full scan. The trade-off is recall, which I tune with m, ef_construct and ef.</li></ol></div></section>
+
+<section class="band"><div class="in"><h2>Practise these out loud</h2><div id="qa"></div>
+<p class="sm mut" style="margin-top:28px">Sources: <a href="https://arxiv.org/abs/1603.09320">HNSW paper by Malkov and Yashunin</a>, <a href="https://qdrant.tech/documentation/concepts/indexing/">Qdrant indexing</a>, <a href="https://qdrant.tech/documentation/ops-optimization/optimizer/">Qdrant optimizer</a>.</p></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const N=300,K=3,C=[['Batch records',.17,.24],['Deviations',.5,.2],['Change control',.83,.26],['Training',.18,.74],['Stability',.5,.72],['Audits',.82,.75]];
+// points and levels
+const r=rng(7),pts=[];for(let i=0;i<N;i++){const c=C[i%6],a=r()*6.283,d=Math.sqrt(r())*(r()<.8?1:1.35);pts.push([Math.min(.985,Math.max(.015,c[1]+Math.cos(a)*d*.155)),Math.min(.97,Math.max(.03,c[2]+Math.sin(a)*d*.2))])}
+const lv=sd=>{const q=rng(sd);return pts.map(()=>Math.min(2,Math.floor(-Math.log(q()||1e-9)/Math.log(16))))};
+let lev;for(let s=1;;s++){lev=lv(s);const a=lev.filter(x=>x>0).length,b=lev.filter(x=>x>1).length;if(a>16&&a<22&&b===3){const t=pts.filter((_,i)=>lev[i]>1);if(Math.max(...t.map(p=>p[0]))-Math.min(...t.map(p=>p[0]))>.45)break}}
+const D=(a,b)=>Math.hypot((a[0]-b[0])*1.6,a[1]-b[1]),dd=(i,j)=>D(pts[i],pts[j]);
+let G,entry;
+const pick=(q,ids,M)=>{const o=[];const s=[...ids].sort((a,b)=>dd(q,a)-dd(q,b));for(const c of s){if(o.length>=M)break;if(o.every(x=>dd(c,x)>dd(c,q)))o.push(c)}for(const c of s){if(o.length>=Math.min(M,s.length))break;if(!o.includes(c)&&o.length<M/2)o.push(c)}return o};
+function build(m){G=[0,1,2].map(()=>new Map());entry=-1;for(let i=0;i<N;i++)for(let l=0;l<=lev[i];l++){const M=l?m:2*m,g=G[l],nb=pick(i,g.keys(),m);g.set(i,nb);for(const n of nb){const x=g.get(n);x.push(i);if(x.length>M)g.set(n,pick(n,x,M))}}
+entry=lev.indexOf(2)}
+// search trace
+let Q=[.6,.6],steps,at=0,timer;
+function run(ef){const S=[],seen=new Set(),dq=i=>{seen.add(i);return D(pts[i],Q)};let cur=entry,best=dq(cur);
+S.push({l:2,cur,nb:[],hop:[],n:seen.size,t:'Entry point',x:`The search starts at chunk ${cur} in layer 2. It computes the distance from the query to this node.`});
+for(let l=2;l>0;l--){for(;;){const nb=G[l].get(cur);let c=cur,b=best;for(const n of nb){const d=dq(n);if(d<b){b=d;c=n}}
+if(c===cur){S.push({l,cur,nb,n:seen.size,drop:1,t:`Go down to layer ${l-1}`,x:`No neighbour of chunk ${cur} is closer to the query, so this is a local minimum. The search continues from the same node in layer ${l-1}.`});break}
+S.push({l,cur:c,from:cur,nb,n:seen.size,t:`Greedy search, layer ${l}`,x:`Compare the ${nb.length} neighbours of chunk ${cur}. Chunk ${c} is the closest to the query, so move there.`});cur=c;best=b}}
+const vis=new Set([cur]);let cand=[[best,cur]],res=[[best,cur]];
+while(cand.length){cand.sort((a,b)=>a[0]-b[0]);const[d,c]=cand.shift();if(res.length>=ef&&d>res.at(-1)[0])break;const nb=G[0].get(c),nw=nb.filter(n=>!vis.has(n));for(const n of nw){vis.add(n);const e=dq(n);if(res.length<ef||e<res.at(-1)[0]){cand.push([e,n]);res.push([e,n]);res.sort((a,b)=>a[0]-b[0]);if(res.length>ef)res.pop()}}
+S.push({l:0,cur:c,nb,n:seen.size,list:res.map(x=>x[1]),t:'Expand candidates, layer 0',x:`Take the closest unexpanded candidate, chunk ${c}, and check its links: ${nw.length} new. The candidate list holds ${res.length} of ${ef}.`})}
+const top=res.slice(0,K).map(x=>x[1]),tru=pts.map((_,i)=>i).sort((a,b)=>D(pts[a],Q)-D(pts[b],Q)).slice(0,K),ok=top.filter(x=>tru.includes(x)).length;
+S.push({l:0,cur:-1,nb:[],n:seen.size,list:res.map(x=>x[1]),end:1,top,ok,t:`Return the top ${K}`,x:`Every remaining candidate is further away than the list, so the search stops. Results: chunks ${top.join(', ')}. ${ok<K?`A full scan would also find chunk ${tru.filter(x=>!top.includes(x)).join(' and ')}. Raise ef to improve recall.`:'A full scan gives the same three.'}`});return S}
+// draw
+let W,Y,Hh;const xy=(i,l)=>[14+pts[i][0]*(W-28),Y[l]+pts[i][1]*Hh[l]],f=p=>p.map(v=>v.toFixed(1)).join(' ');
+function frame(){W=$('v').clientWidth||340;const big=W>=500?320:270;Hh=[big,130,90];Y=[90+130+34*3,90+34*2,34];const H=Y[0]+big+4;$('v').setAttribute('viewBox',`0 0 ${W} ${H}`);$('v').style.height=H+'px';let s='';
+for(let l=2;l>=0;l--){s+=`<text x="0" y="${Y[l]-10}">Layer ${l}: ${G[l].size} nodes${l?'':', every chunk'}</text><rect x="0" y="${Y[l]}" width="${W}" height="${Hh[l]}" rx="6" fill="var(--soft)"/>`;let d='';for(const[a,n]of G[l])for(const b of n)if(a<b||!G[l].get(b).includes(a))d+=`M${f(xy(a,l))}L${f(xy(b,l))}`;s+=`<path d="${d}" stroke="var(--edge)" stroke-width="${l?1.5:.8}" fill="none"/>`;for(const a of G[l].keys()){const p=xy(a,l);s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${l?4.5:2.6}" fill="var(--dot)"/>`}}
+s+=C.map(c=>`<text x="${14+c[1]*(W-28)}" y="${Y[0]+c[2]*big+5}" text-anchor="middle" style="stroke:var(--soft);stroke-width:5px;paint-order:stroke">${c[0]}</text>`).join('');
+$('v').innerHTML=s+'<g id="dy"></g>';draw()}
+function draw(){const s=steps[at];let o='';const L=(a,b,c,w,x='')=>`<path d="M${f(a)}L${f(b)}" stroke="${c}" stroke-width="${w}" ${x}/>`,dot=(p,R,c,x='')=>`<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="${c}" ${x}/>`;
+const src=s.from??s.cur;if(!s.end)for(const n of s.nb)o+=L(xy(src,s.l),xy(n,s.l),'var(--teal)',2)+dot(xy(n,s.l),s.l?6:4.5,'var(--teal)');
+for(let i=1;i<=at;i++){const a=steps[i];if(a.from!==undefined)o+=L(xy(a.from,a.l),xy(a.cur,a.l),'var(--hot)',4)+dot(xy(a.from,a.l),5,'var(--hot)');if(a.drop)o+=L(xy(a.cur,a.l),xy(a.cur,a.l-1),'var(--hot)',3,'stroke-dasharray="2 7" stroke-linecap="round"')+dot(xy(a.cur,a.l),6,'var(--hot)')+dot(xy(a.cur,a.l-1),6,'var(--hot)')}
+if(s.from!==undefined)o+=L(xy(s.from,s.l),xy(s.cur,s.l),'var(--hot)',4);
+if(s.list)for(const n of s.list)o+=dot(xy(n,0),4.5,'var(--teal)');if(s.top)for(const n of s.top)o+=dot(xy(n,0),8,'var(--hot)','stroke="var(--bg)" stroke-width="2"');
+if(s.cur>=0)o+=dot(xy(s.cur,s.l),9,'var(--hot)','stroke="var(--bg)" stroke-width="2.5"');
+for(let l=0;l<3;l++){const x=14+Q[0]*(W-28),y=Y[l]+Q[1]*Hh[l];o+=`<path d="M${x-9} ${y}h18M${x} ${y-9}v18" stroke="var(--ink)" stroke-width="${l===s.l?4:2}" opacity="${l===s.l?1:.45}"/>`+(l===s.l?`<text x="${x>W-70?x-14:x+14}" y="${y+24>Y[l]+Hh[l]?y-14:y+24}" text-anchor="${x>W-70?'end':'start'}" style="stroke:var(--soft);stroke-width:5px;paint-order:stroke">Query</text>`:'')}
+$('dy').innerHTML=o;$('nt').textContent=s.t;$('nx').textContent=s.x;$('dc').textContent=s.n;$('rc').textContent=s.end?`${s.ok}/${K}`:'–';$('rt').textContent=s.end?`recall@${K}: true nearest chunks found`:`recall@${K}, shown at the end`;$('sp').disabled=!!s.end}
+const stop=()=>{clearInterval(timer);timer=0;$('pl').textContent='Play'};
+const reset=()=>{stop();steps=run(+$('ef').value);at=0;draw()};
+$('pl').onclick=()=>{if(timer)return stop();if(steps[at].end)at=0;$('pl').textContent='Pause';draw();timer=setInterval(()=>{at++;draw();if(steps[at].end)stop()},1500)};
+$('sp').onclick=()=>{stop();if(!steps[at].end){at++;draw()}};$('rs').onclick=()=>{stop();at=0;draw()};
+const qs=[['How long are batch records kept?',[.2,.3]],['Who approves a change?',[.9,.1]],['What do auditors check?',[.78,.8]]];
+$('qs').innerHTML=qs.map(q=>`<button aria-pressed="false">${q[0]}</button>`).join('');const mark=n=>[...$('qs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+[...$('qs').children].forEach((b,i)=>b.onclick=()=>{mark(i);Q=qs[i][1];reset()});
+$('v').onclick=e=>{const b=$('v').getBoundingClientRect(),y=(e.clientY-b.top-Y[0])/Hh[0],x=(e.clientX-b.left-14)/(W-28);if(y<0||y>1)return;Q=[Math.min(1,Math.max(0,x)),y];mark(-1);reset()};
+const labs=()=>{$('el').textContent=`ef = ${$('ef').value}`;$('ml').textContent=`m = ${$('m').value}`};
+$('ef').oninput=()=>{labs();reset()};$('m').oninput=()=>{labs();build(+$('m').value);steps=run(+$('ef').value);stop();at=0;frame()};
+labs();build(4);Q=qs[2][1];mark(2);steps=run(8);frame();let lw=W;const ro=new ResizeObserver(()=>{if($('v').clientWidth!==lw){lw=$('v').clientWidth;frame()}});ro.observe($('v'));
+// insertion
+let ins=[],last=null;const showIns=()=>{const a=ins.filter(x=>x>0).length,b=ins.filter(x=>x>1).length;$('ig').innerHTML=Array.from({length:N},(_,i)=>`<i class="${ins[i]===undefined?'':'abc'[Math.min(2,ins[i])]}"></i>`).join('');$('ic').innerHTML=[['Layer 2',b,'var(--hot)'],['Layer 1',a,'var(--teal)'],['Layer 0',ins.length,'var(--mut)']].map(x=>`<div><b style="color:${x[2]}">${x[1]}</b><span class="sm">in ${x[0].toLowerCase()}</span></div>`).join('');
+$('it').textContent=last?`Chunk ${ins.length-1} drew ${last[0].toFixed(3)}, so its top layer is ${last[1]}. It is stored in ${last[1]===0?'layer 0 only':last[1]===1?'layers 1 and 0':'layers 2, 1 and 0'}.`:ins.length?'Each square is a chunk, coloured by its top layer. Clear and insert again to get a different split.':'Each square is one chunk, waiting to be inserted.';$('i1').disabled=$('ia').disabled=ins.length>=N};
+const put=()=>{const u=Math.random()||1e-9,l=Math.min(2,Math.floor(-Math.log(u)/Math.log(16)));ins.push(l);return[u,l]};
+$('i1').onclick=()=>{last=put();showIns()};$('ia').onclick=()=>{last=null;while(ins.length<N)put();showIns()};$('ir').onclick=()=>{ins=[];last=null;showIns()};ins=lev.slice();showIns();
+$('vo').innerHTML=[['Node','One vector, which is one chunk. Its text and metadata sit in the payload.'],['Link (edge)','A connection from a node to a near neighbour in the same layer.'],['Entry point','The node in the top layer where every search starts.'],['Greedy search','At each step, move to the neighbour closest to the query. Stop when none is closer.'],['Local minimum','A node whose neighbours are all further from the query. It triggers the move down a layer.'],['ef (hnsw_ef in Qdrant)','Size of the candidate list during search in layer 0. You can set it per query.'],['m and ef_construct','Build settings. m is the number of links per node. ef_construct is how many candidates are checked when choosing those links.'],['Recall@k','The share of the true k nearest chunks that the search returned. This is how you measure an approximate index.'],['ANN','Approximate nearest neighbour search: a small loss of recall in return for a much faster search.'],['Small world','A graph where any node can be reached from any other in few hops.']].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
+const hd=['Index','How it searches','Good for','Trade-off'];$('tb').innerHTML=[['Flat (full scan)','Compares the query with every vector','A few thousand vectors','Exact, but slows down as data grows'],['HNSW','Greedy search through a layered graph','Most RAG systems','Fast with high recall, but the graph uses memory'],['IVF','Groups vectors into clusters and searches the nearest few','Large data with limited memory','Can miss neighbours that sit in another cluster'],['DiskANN','Searches a graph kept mostly on SSD','Data too large for memory','Slower than searching in memory']].map(x=>`<tr>${x.map((c,i)=>`<td data-l="${hd[i]}"><span>${i?c:`<b>${c}</b>`}</span></td>`).join('')}</tr>`).join('');
+$('qa').innerHTML=[['If layers are random, are some chunks harder to find?','No. Results always come from layer 0, which holds every chunk. Upper layers only help the search reach the right region with few distance computations. Random selection spreads those nodes across the data.'],['Is cosine similarity an algorithm like HNSW?','No. Cosine similarity is a metric that scores how close two vectors are. HNSW is the index and search algorithm that decides which vectors to compare. HNSW uses the metric at every step.'],['What happens if you increase ef?','The search explores more candidates in layer 0, so recall goes up and so does latency. It must be at least k. I would raise it until recall on a test set stops improving.'],['What happens if you increase m?','Each node keeps more links. Recall usually improves, especially with high-dimensional data, but the index uses more memory and takes longer to build.'],['How do you measure whether HNSW is accurate enough?','I would run a sample of queries with an exact search and with HNSW, then compare the results as recall@k. Qdrant can run an exact search with the exact parameter.'],['When would you not use HNSW?','With a small collection, a full scan is exact and already fast. With very large data and limited memory, I would look at IVF, quantization or a disk-based index.'],['Does HNSW replace a reranker?','No. HNSW quickly retrieves candidates that are close in embedding space. A cross-encoder reranker then reads the query with each candidate and reorders them by relevance.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+}</script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://sachinanm.github.io/ai-explained/"><img src="https://img.shields.io/badge/▶%20Open%20the%20live%20site-00C896?style=for-the-badge" alt="Open the live site"/></a>
-  <img src="https://img.shields.io/badge/explainers-3-a78bfa?style=for-the-badge" alt="4 explainers"/>
+  <img src="https://img.shields.io/badge/explainers-5-a78bfa?style=for-the-badge" alt="5 explainers"/>
   <img src="https://img.shields.io/badge/runs%20in-any%20browser-ff6f59?style=for-the-badge" alt="Runs in any browser"/>
 </p>
 
@@ -26,6 +26,7 @@
 | <a href="https://sachinanm.github.io/ai-explained/how-a-neural-network-learns.html"><img src="./assets/shot-02.jpg" width="260" alt="Neural network preview"/></a> | **02 · [How a neural network learns](https://sachinanm.github.io/ai-explained/how-a-neural-network-learns.html)** | Weights, loss, gradient descent, learning rate and Adam, through a tablet-inspection team |
 | <a href="https://sachinanm.github.io/ai-explained/how-machines-learned-to-read.html"><img src="./assets/shot-03.jpg" width="260" alt="How machines learned to read preview"/></a> | **03 · [How machines learned to read](https://sachinanm.github.io/ai-explained/how-machines-learned-to-read.html)** | A game in 8 levels: n-grams → Word2Vec → RNN/LSTM → attention → transformers → what's next |
 | <a href="https://sachinanm.github.io/ai-explained/your-answer-is-on-the-way.html"><img src="./assets/shot-04.jpg" width="260" alt="Your answer is on the way preview"/></a> | **04 · [Your answer is on the way](https://sachinanm.github.io/ai-explained/your-answer-is-on-the-way.html)** | What happens after you press Enter: tokens, prefill, KV cache, token-by-token generation and streaming |
+| <a href="https://sachinanm.github.io/ai-explained/how-hnsw-finds-chunks.html"><img src="./assets/shot-05.jpg" width="260" alt="HNSW search preview"/></a> | **05 · [How HNSW finds the nearest chunks](https://sachinanm.github.io/ai-explained/how-hnsw-finds-chunks.html)** | How a vector database searches: layers, entry point, greedy search, m, ef and recall |
 
 ## 💡 Why I built this
 
